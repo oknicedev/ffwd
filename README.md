@@ -172,3 +172,9 @@ CSS for the variable fonts:
   cp1252.
 - Licence: none set, and the fonts carry no copyright notice. Decide before
   distributing.
+
+## License
+
+Copyright 2026 OK, Nice! The fonts are licensed under the SIL Open Font License,
+Version 1.1: see `OFL.txt`. Use them freely, commercially or not, and bundle them with
+your software; you may not sell the fonts by themselves.

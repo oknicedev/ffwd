@@ -17,9 +17,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232233ff'/%3E%3Cpath d='M20 28v44l30-22zM50 28v44l30-22z' fill='%23fff'/%3E%3Cpath d='M20 28v44l30-22z' fill='%23ff5b3a'/%3E%3C/svg%3E">
 <meta name="claude:search" content="An animated showcase of the FFWD type family for video streaming: FFWD Sans, FFWD Sans Italic and FFWD Mono. Visitors play with a fast-forward hero, send waves through a field of variable-weight letters, watch subtitles over a night scene, compare tabular and proportional figures, browse typographic posters, inspect every glyph on its metrics and type their own text. Bold cobalt, coral, paper and night colour fields, like a type foundry's launch site.">
 <style>
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=58ab6c16) format("woff2");font-weight:300 700;font-display:swap}
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=02935882) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
-@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=819eb7b3) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=912ed91e) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=32018c7e) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=157bfeee) format("woff2");font-weight:300 700;font-display:swap}
 :root{color-scheme:light dark;--co:#2233ff;--cr:#ff5b3a;--ink:#0c0d12;--pa:#f2f3f0;--ice:#a6ecff;--bg:light-dark(#f2f3f0,#101117);--fg:light-dark(#0c0d12,#f2f3f0);--mu:light-dark(#575963,#a4a7b2);--ln:light-dark(#0c0d1226,#f2f3f026);--acc:light-dark(#2233ff,#8f9bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -219,7 +219,13 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .tbar label.r{flex:1 1 200px}
 .tbar select{min-height:44px;padding:0 12px;border:1.5px solid var(--ln);border-radius:10px;background:var(--bg);font-size:16px}
 .tbar input[type=checkbox]{width:20px;height:20px;accent-color:var(--co)}
-#tt{display:block;width:100%;min-height:260px;field-sizing:content;border:0;background:transparent;color:inherit;resize:vertical;padding:24px 0;font-family:"FFWD Sans",system-ui,sans-serif;font-size:96px;line-height:1.08;outline-offset:6px}
+.ttbox{position:relative;margin-top:34px;border:2px dashed color-mix(in oklab,var(--fg) 30%,transparent);border-radius:20px;background:light-dark(#fff,#181a24);padding:10px 28px 14px;cursor:text;transition:border-color .2s,box-shadow .2s}
+.ttbox:hover{border-color:var(--acc)}
+.ttbox:focus-within{border-style:solid;border-color:var(--cr);box-shadow:0 0 0 5px #ff5b3a33}
+.tthint{position:absolute;top:-15px;left:22px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border-radius:99px;background:var(--cr);color:var(--ink);font-size:14px;font-weight:600;line-height:1.1;pointer-events:none}
+.tthint svg{width:15px;height:15px}
+.ttbox:focus-within .tthint .a,.tthint .b{display:none}.ttbox:focus-within .tthint .b{display:inline}
+#tt{display:block;width:100%;min-height:260px;field-sizing:content;border:0;background:transparent;color:inherit;resize:vertical;padding:20px 0;outline:none;caret-color:var(--cr);font-family:"FFWD Sans",system-ui,sans-serif;font-size:96px;line-height:1.08;outline-offset:6px}
 
 
 /* ───────────── oknice site frame: nav, kickers, install, FAQ, final, footer ───────────── */
@@ -252,8 +258,8 @@ html{scroll-padding-top:84px}
 .blue .kicker{--kc:var(--ice)}.coral .kicker{--kc:var(--ink)}.night .kicker{--kc:var(--cr)}
 h2 em{font-style:normal;color:var(--kc,var(--cr))}
 .blue h2 em{--kc:var(--ice)}.coral h2 em{--kc:#fff}
-.center{text-align:center}.center .sub{margin-inline:auto}
-.sub{max-width:44em;margin:14px 0 0;font-size:clamp(17px,1.35vw,19px)}
+.center{text-align:center}.center .intro{margin-inline:auto}
+.intro{max-width:44em;margin:14px 0 0;font-size:clamp(17px,1.35vw,19px)}
 .install{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:820px){.install{grid-template-columns:1fr}}
 .way{position:relative;padding:30px;border-radius:26px;background:light-dark(#fff,#181a24);box-shadow:inset 0 0 0 1px var(--ln);display:flex;flex-direction:column;gap:16px}
@@ -551,7 +557,7 @@ footer .foot-text a{color:var(--fg)}
       <label for="tss"><input type="checkbox" id="tss"> Slashed zero</label>
       <label for="tca"><input type="checkbox" id="tca" checked> Timecode colon</label>
     </div>
-    <textarea id="tt" spellcheck="false" aria-label="Sample text">Fjordlys at 22:40. Kjøkkenfeber, Ø &amp; The Long Light. S01E04 · 1974</textarea>
+    <div class="ttbox" onclick="if(event.target===this)document.getElementById('tt').focus()"><span class="tthint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span class="a">Click the text and type your own</span><span class="b">Typing: change the settings above</span></span><textarea id="tt" spellcheck="false" aria-label="Sample text: type to try the fonts">Fjordlys at 22:40. Kjøkkenfeber, Ø &amp; The Long Light. S01E04 · 1974</textarea></div>
   </div>
 </section>
 
@@ -1006,7 +1012,7 @@ footer .foot-text a{color:var(--fg)}
     <div class="center">
       <div class="kicker">Get FFWD</div>
       <h2>Free. Takes <em>ten seconds.</em></h2>
-      <p class="sub">One download holds all three typefaces, variable and static. Use them in apps, on TV, on the web and in print.</p>
+      <p class="intro">One download holds all three typefaces, variable and static. Use them in apps, on TV, on the web and in print.</p>
     </div>
     <div class="install">
       <div class="way best">

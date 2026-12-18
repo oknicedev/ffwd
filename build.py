@@ -1582,6 +1582,17 @@ def cross(g, d):
     g.line((130, 520), (470, 180)); g.line((130, 180), (470, 520))
 
 
+# Copyright and licence, written into every font's name table.
+LEGAL = {
+    "copyright": "Copyright 2026 OK, Nice! (https://oknice.dev)",
+    "designerURL": "https://ffwd.oknice.dev",
+    "vendorURL": "https://oknice.dev",
+    "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                          "This license is available with a FAQ at: https://openfontlicense.org",
+    "licenseInfoURL": "https://openfontlicense.org",
+}
+
+
 # ------------------------------------------------------- media controls ----
 IC = 350   # icon centre: middle of cap height, sits with "▶ PLAY"
 
@@ -1888,6 +1899,7 @@ def build(style, weight, sw, pan_w):
                        "timecodes and stats overlays.",
         "typographicFamily": FAMILY,
         "typographicSubfamily": style,
+        **LEGAL,
     }
     fb.setupNameTable(names)
 

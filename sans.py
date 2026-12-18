@@ -4482,6 +4482,7 @@ def build(style, weight, sw, pan_w):
         "description": DESCRIPTION,
         "typographicFamily": FAMILY,
         "typographicSubfamily": style_name(style),
+        **M.LEGAL,
     })
     pan = Panose()
     pan.bFamilyType, pan.bSerifStyle, pan.bWeight, pan.bProportion = 2, 11, pan_w, 3

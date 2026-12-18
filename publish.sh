@@ -6,8 +6,8 @@
 set -eu
 cd "$(dirname "$0")"
 PY=.venv/bin/python
-# fonts record their build date: pin it to the last commit of the font sources, so unchanged sources give identical files
-export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct -- build.py sans.py sans_italic.py vf.py)"
+# fonts record a build date: pin it (2026-01-01), so unchanged sources give identical files
+export SOURCE_DATE_EPOCH=1767225600
 
 $PY build.py          # FFWD Mono, static
 $PY sans.py           # FFWD Sans, static

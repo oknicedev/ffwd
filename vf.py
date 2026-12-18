@@ -31,6 +31,8 @@ from fontTools.otlLib.builder import buildStatTable
 
 import importlib
 
+from build import LEGAL
+
 B = None          # the family module (build = mono, sans = sans), set by main()
 MAX_ERR = 0.8
 
@@ -374,6 +376,7 @@ def master_font(style, weight, sw, glyphs, cmap, ymin, ymax, fea_text):
         "description": B.DESCRIPTION,
         "typographicFamily": B.FAMILY,
         "typographicSubfamily": sty(style),
+        **LEGAL,
     })
     pan = Panose()
     pan.bFamilyType = 2
