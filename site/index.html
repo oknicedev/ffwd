@@ -1349,6 +1349,7 @@ function tester() {
   tt.style.fontFeatureSettings = f.join(',') || 'normal';
 }
 ['tfam', 'twt', 'tsz', 'tit', 'tpn', 'tss', 'tca'].forEach(id => { $(id).addEventListener('input', tester); $(id).addEventListener('change', tester); });
+if (matchMedia('(max-width: 640px)').matches) $('tsz').value = 36;   // 96px is a wall of three letters on a phone
 tester();
 
 /* ---------- loop ---------- */
