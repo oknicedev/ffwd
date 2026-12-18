@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFWD</title>
+<meta name="claude:search" content="Type specimen for FFWD, a type family for video streaming: FFWD Sans, with italics, for titles, menus and subtitles, and FFWD Mono for timecodes, codes and stats overlays. It opens on a mock video player set in both, followed by a live type tester with family, weight, size and OpenType feature controls (including tabular figures), design notes for each typeface and the full character sets. Also called a font specimen or typeface showcase.">
+<style>
+@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=4) format("woff2");font-weight:300 700}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=4) format("woff2");font-weight:300 700;font-style:italic}
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f3ef,#111215);--ink:light-dark(#121316,#f1f0ec);
+  --muted:light-dark(#5a5c63,#a4a6ae);--line:light-dark(#d9d7cf,#2b2d33);
+  --card:light-dark(#ffffff,#18191d);--accent:#ff4b3a;--screen:#0c0d10;
+  --mono:"FFWD Mono",ui-monospace,Menlo,monospace;--sans:"FFWD Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:var(--sans);font-weight:600;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(40px,6vw,52px)}
+h2{font-size:clamp(28px,3.4vw,36px)}
+p{margin:0 0 14px;max-width:62ch}
+.muted{color:var(--muted)}
+code,pre,.mono{font-family:var(--mono)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.facts b{display:block;font-size:28px;line-height:1.1}
+.facts span{color:var(--muted);font-size:14px}
+
+/* player */
+.player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--screen);color:#fff;font-family:var(--mono);box-shadow:0 18px 50px -20px #0009;container-type:inline-size}
+.player svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;font-size:clamp(9px,2.1cqi,15px);line-height:1.35}
+.tl{top:4%;left:3.5%;display:flex;gap:1.2em;align-items:center}
+.live{background:var(--accent);padding:.15em .55em;border-radius:.35em;font-weight:700}
+.stats{top:4%;right:3.5%;margin:0;background:#000a;padding:.6em .8em;border-radius:.5em;white-space:pre;font-size:clamp(8px,1.75cqi,13px)}
+.ttl,.sub{font-family:var(--sans)}
+.sub{left:50%;bottom:21%;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;font-size:clamp(11px,3.3cqi,26px);font-weight:500;background:#000b;padding:.25em .6em;border-radius:.3em;line-height:1.3}
+.ctrl{left:0;right:0;bottom:0;padding:3% 3.5% 3.2%;background:linear-gradient(#0000,#000c);display:grid;gap:.6em}
+.prog{height:.35em;background:#ffffff40;border-radius:1em;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:1em}
+.row{display:flex;align-items:center;gap:1.1em}
+.row .tc{margin-left:auto;font-variant-numeric:tabular-nums}
+.player button{all:unset;cursor:pointer;font:inherit;font-size:1.25em;line-height:1;min-width:1.4em;text-align:center}
+.player button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* tester */
+.tester{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);font-size:15px}
+.controls label{display:flex;align-items:center;gap:8px;min-height:44px}
+select,input[type=range]{font:16px var(--sans);accent-color:var(--accent)}
+select{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+textarea{display:block;width:100%;border:0;resize:vertical;padding:22px 20px;font-family:var(--sans);background:transparent;color:inherit;line-height:1.3;min-height:220px}
+textarea:focus-visible,select:focus-visible,input:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tester.video textarea{background:var(--screen);color:#fff;text-align:center;text-shadow:0 0 .12em #000,0 0 .3em #000}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 40px;margin-top:10px}
+.feat{border-top:1px solid var(--line);padding:22px 0 26px}
+.feat .s{font-family:var(--mono);font-size:clamp(26px,3vw,34px);line-height:1.2;margin:4px 0 10px;overflow-wrap:anywhere}
+.feat h3{font:600 17px/1.3 var(--sans);margin:0 0 4px}
+.feat p{font-size:15px;color:var(--muted);margin:0}
+.sans .s{font-family:var(--sans)}
+.off{font-feature-settings:"calt" 0;color:var(--muted)}
+.acc{color:var(--accent)}
+
+/* weights */
+.wt{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;align-items:baseline;border-top:1px solid var(--line);padding:14px 0}
+.wt span{font-size:14px;color:var(--muted)}
+.wt div{font-size:clamp(20px,3.2vw,38px);line-height:1.2;overflow-wrap:anywhere}
+.wt .m{font-family:var(--mono);font-size:.78em;color:var(--muted)}
+
+/* charset */
+.cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:16px}
+.csbar{display:flex;gap:8px;margin-top:6px}
+.csbar button{font:600 15px var(--sans);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.csbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.csbar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cs.mono div{font-family:var(--mono)}
+.cs div{font-family:var(--sans);font-size:28px;text-align:center;line-height:1;padding:12px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* usage */
+.use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.use{grid-template-columns:minmax(0,1fr)}}
+.code{position:relative}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;font-size:14px;line-height:1.5;overflow-x:auto;margin:0}
+.copy{position:absolute;top:8px;right:8px;font:600 14px var(--sans);padding:0 14px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+ul{padding-left:1.1em;margin:0}li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>FFWD</h1>
+    <p>A type family for video streaming. <b>FFWD Sans</b>, with <i>italics</i>, sets titles, menus and subtitles: light, relaxed and easy to read from the sofa. <b>FFWD Mono</b> sets timecodes, codes and stats overlays, where every character must line up.</p>
+    <div class="facts">
+      <div><b>2</b><span>typefaces</span></div>
+      <div><b>300–700</b><span>one weight axis each</span></div>
+      <div><b>735</b><span>glyphs in Sans</span></div>
+      <div><b>700</b><span>shared cap height</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="player" id="player">
+      <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a4a"/><stop offset=".62" stop-color="#e2765a"/><stop offset="1" stop-color="#f3b27a"/></linearGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f5e"/><stop offset="1" stop-color="#121628"/></linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#sky)"/>
+        <circle cx="1060" cy="560" r="96" fill="#ffd9a3"/>
+        <path d="M0 520 C220 470 380 500 560 470 C760 438 900 500 1120 480 C1300 466 1460 500 1600 488 V900 H0Z" fill="#6b4a63" opacity=".75"/>
+        <rect y="590" width="1600" height="310" fill="url(#sea)"/>
+        <path d="M980 600 h160 M1000 640 h120 M1030 690 h60" stroke="#ffd9a3" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+        <path d="M0 640 C160 600 260 560 420 590 C520 610 560 700 600 900 H0Z" fill="#0d1020"/>
+        <path d="M1600 610 C1480 590 1400 640 1330 700 C1270 760 1250 840 1240 900 H1600Z" fill="#0d1020"/>
+      </svg>
+      <div class="ov tl"><span class="live">● LIVE</span><span class="ttl">Coastline · Episode 3</span></div>
+      <pre class="ov stats" id="stats">1920x1080 @ 60fps
+H.265 · 8.4 Mbps
+buffer 12.3s · dropped 0</pre>
+      <div class="ov sub" id="sub">She said the tide would turn at 04:12.</div>
+      <div class="ov ctrl">
+        <div class="prog"><i id="bar" style="width:36%"></i></div>
+        <div class="row">
+          <button type="button" id="prev" aria-label="Previous">⏮</button>
+          <button type="button" id="play" aria-label="Pause">⏸</button>
+          <button type="button" id="next" aria-label="Next">⏭</button>
+          <span class="tc" id="tc">00:42:17 / 01:58:04</span>
+        </div>
+      </div>
+    </div>
+    <div class="note">Title and subtitles are set in FFWD Sans; the badge, stats, controls and timecode in FFWD Mono. Sample programme.</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Try it</h2>
+  <div class="tester" id="tester">
+    <div class="controls">
+      <label for="tt-fam">Typeface <select id="tt-fam"><option value="sans">FFWD Sans</option><option value="mono">FFWD Mono</option></select></label>
+      <label for="tt-weight">Weight <input type="range" id="tt-weight" min="300" max="700" value="400"> <span class="mono" id="tt-weightv">400</span></label>
+      <label for="tt-size">Size <input type="range" id="tt-size" min="14" max="120" value="44"> <span class="mono" id="tt-sizev">44</span></label>
+      <label><input type="checkbox" id="tt-calt" checked> Timecode contextuals</label>
+      <label><input type="checkbox" id="tt-ss01"> Slashed zero</label>
+      <label id="tt-ss02l"><input type="checkbox" id="tt-ss02"> Dotted zero</label>
+      <label id="tt-tnuml"><input type="checkbox" id="tt-tnum"> Tabular figures</label>
+      <label id="tt-itall"><input type="checkbox" id="tt-ital"> Italic</label>
+      <label><input type="checkbox" id="tt-video" checked> On video</label>
+    </div>
+    <textarea id="tt-text" spellcheck="false" aria-label="Sample text">Nordlys returns. Episode 4 starts in 00:12
+Åse, Øystein and Þóra watch from Tromsø
+Il1 O0 rn m · Fjällräven &amp; Ærøskøbing
+Ĉiuĵaŭde · Ħamrun · STRAẞE · Əliyev · coŀlecció
+Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ ₽ ₿</textarea>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>FFWD Sans: light, relaxed, worldly</h2>
+  <p class="muted">A humanist-leaning grotesque with open shapes and calm, even spacing. It is drawn from the same squircle and cap height as FFWD Mono, so the two sit together on one line.</p>
+  <div class="feats sans">
+    <div class="feat"><div class="s">a c e s g</div><h3>Open apertures</h3><p>Wide openings on a, c, e, s and the single-storey g keep letters apart when a stream softens the picture or the screen is across the room.</p></div>
+    <div class="feat"><div class="s">x <span class="muted">vs</span> X</div><h3>Generous x-height</h3><p>512 against a 700 cap height. Lowercase titles and subtitles stay large without the face feeling crowded.</p></div>
+    <div class="feat"><div class="s">Il1 O0 rn m</div><h3>No look-alikes</h3><p>Tailed l, flagged 1, a narrower zero than the O and an open rn that never reads as m. Names and codes read without guessing.</p></div>
+    <div class="feat"><div class="s"><span class="off">00:42:17</span> <span class="acc">→</span> 00:42:17</div><h3>Steady clocks</h3><p>A colon between figures rises to the middle of the figure height. Turn on tnum (<code>font-variant-numeric: tabular-nums</code>) for running clocks and counters: every figure then takes one width, so nothing jitters.</p></div>
+    <div class="feat"><div class="s"><span style="font-feature-settings:'tnum'">1971</span> <span class="acc">→</span> 1971</div><h3>Proportional figures</h3><p>Figures are proportional by default, spaced and kerned like letters: the 1 narrows, 74 and 7. close up, and T4 tucks in. Tabular figures (tnum) are never kerned, so columns line up.</p></div>
+    <div class="feat"><div class="s"><i>a e f k</i> <span class="muted">vs</span> a e f k</div><h3>An italic of its own</h3><p>Slanted 9°, with written forms where it matters: a single-storey a, an e with a rising bar, an f that drops below the baseline and a looped k. Spaced and kerned again from the slanted shapes. Four weights and a variable font of its own, linked to the upright as one family.</p></div>
+    <div class="feat"><div class="s">Åå Øø Ææ Ðð Þþ</div><h3>Every Latin accent</h3><p>Danish, Faroese, Finnish, Icelandic, Norwegian and Swedish, with Northern Sami Ŋŋ Đđ Ŧŧ and the Baltic and Central European languages of Latin Extended-A.</p></div>
+    <div class="feat"><div class="s">Ħħ ẞ Əə Ĉĉ Ŵŵ</div><h3>And beyond</h3><p>All of Latin Extended-A and GF Latin Core: Esperanto, Maltese, Welsh, Dutch Ĳĳ, Catalan Ŀŀ, Romanian and Azerbaijani. Combining accents attach to any letter for the rest, such as Guarani g̃.</p></div>
+    <div class="feat"><div class="s">Ψψ Жж Ữữ ₹ ∑</div><h3>Greek, Cyrillic, Vietnamese</h3><p>Google Fonts’ Greek Core and Cyrillic Core, full Vietnamese with stacked accents, and Latin Plus: world currencies, superiors and inferiors, maths, arrows and geometric shapes.</p></div>
+    <div class="feat"><div class="s">AVATAR To Ty</div><h3>Kerned from the outlines</h3><p>Pair kerning is measured from the drawn shapes of every letter, accented ones included, so Tö and rä close up without the accent touching.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>FFWD Mono: drawn for the screen</h2>
+  <div class="feats">
+    <div class="feat"><div class="s">o O 0 b d q</div><h3>Squircle bowls</h3><p>Round letters are superellipses rather than circles: they hold more interior space at small sizes and echo the shape of the screen.</p></div>
+    <div class="feat"><div class="s">x <span class="muted">vs</span> X</div><h3>Big x-height</h3><p>528 against a 700 cap height. Lowercase subtitles stay open and readable at 10-foot viewing distance.</p></div>
+    <div class="feat"><div class="s">Il1| O0o 5S 8B</div><h3>No look-alikes</h3><p>Slab-footed i, tailed l, flagged 1, play-button zero. Codes, voucher keys and device PINs read without guessing.</p></div>
+    <div class="feat"><div class="s"><span class="off">01:58:04</span> <span class="acc">→</span> 01:58:04</div><h3>Timecode colon</h3><p>Between figures the colon rises to the middle of the figure height, so timecodes and 16:9 sit level. Automatic, through contextual alternates.</p></div>
+    <div class="feat"><div class="s"><span class="off">1920x1080</span> <span class="acc">→</span> 1920x1080</div><h3>Resolution cross</h3><p>An x between two numbers of two or more digits becomes a figure-height ×. Hex such as 0x1F is left alone.</p></div>
+    <div class="feat"><div class="s">0 <span style="font-feature-settings:'ss01'">0</span> <span style="font-feature-settings:'ss02'">0</span></div><h3>Play-button zero</h3><p>The signature zero carries a tiny play triangle and reads as a dotted zero when small. Slashed (ss01) and dotted (ss02) versions are included.</p></div>
+    <div class="feat"><div class="s">⏮ ⏪ ▶ ⏸ ⏹ ⏺ ⏩ ⏭ ⏏</div><h3>Media controls built in</h3><p>Play, pause, stop, record, seek, skip and eject at the Unicode code points, drawn to the same rounded geometry and centred on cap height.</p></div>
+    <div class="feat"><div class="s">▕██████▌░░░▏ 64%</div><h3>Blocks and box drawing</h3><p>Full-cell block elements, shades and rounded box corners for progress bars and debug overlays that tile without gaps.</p></div>
+    <div class="feat"><div class="s">soft ends</div><h3>Rounded terminals</h3><p>Every stroke ends in a round cap. No hairline corners to break up under video compression or TV scaling.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>One file, every weight</h2>
+  <p class="muted">Each typeface is a variable font with a continuous weight axis from 300 to 700 (FFWD Sans Italic has its own). Light, Regular, Medium and Bold are named stops; any value in between works too, so a focused TV tile can step up a little.</p>
+  <div class="wt"><span>Light 300</span><div style="font-weight:300">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
+  <div class="wt"><span>Regular 400</span><div style="font-weight:400">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
+  <div class="wt"><span>Medium 500</span><div style="font-weight:500">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
+  <div class="wt"><span>600</span><div style="font-weight:600">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
+  <div class="wt"><span>Bold 700</span><div style="font-weight:700">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Character sets</h2>
+  <p class="muted" id="cs-note">Latin, Greek and Cyrillic: all of Latin Extended-A and Google Fonts’ Latin Core, Latin Plus and Vietnamese sets, Greek Core and Cyrillic Core, with combining accents, currency signs, superiors and inferiors, maths, arrows and geometric shapes.</p>
+  <div class="csbar" role="group" aria-label="Typeface"><button type="button" id="cs-sans" aria-pressed="true">FFWD Sans</button><button type="button" id="cs-mono" aria-pressed="false">FFWD Mono</button></div>
+  <div class="cs" id="cs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap use">
+  <div>
+    <h2>Use it</h2>
+    <ul>
+      <li>Three variable fonts, <code>FFWDSans[wght]</code>, <code>FFWDSans-Italic[wght]</code> and <code>FFWDMono[wght]</code>, as <code>.ttf</code> and <code>.woff2</code> in <code>ffwd/fonts/variable/</code>. Weight axis 300–700 with named Light, Regular, Medium and Bold.</li>
+      <li>Static, autohinted TTF and WOFF2 for each named weight, and for each FFWD Sans italic, are in <code>fonts/ttf/</code> and <code>fonts/woff2/</code>, for platforms without variable-font support.</li>
+      <li>FFWD Mono: every glyph is 600 units wide at every weight, and the font is flagged as monospaced, so terminals and editors list it.</li>
+      <li>Features: <code>calt</code> on by default in both (timecode colon; in Mono also the resolution ×); <code>ss01</code> and <code>zero</code> slashed zero; <code>ss02</code> dotted zero (Mono); <code>kern</code>, <code>mark</code> for combining accents, and <code>tnum</code> tabular figures (Sans; figures are proportional by default).</li>
+      <li>The fonts are generated from code: <code>sans.py</code> and <code>build.py</code> make the static weights and <code>vf.py</code> the variable fonts, from the same glyph source.</li>
+      <li>Version 0.100: a first release. The variable fonts are unhinted; none has been tested on set-top boxes or TV platforms yet.</li>
+    </ul>
+  </div>
+  <div class="code">
+    <button type="button" class="copy" id="copy">Copy</button>
+<pre id="css">@font-face {
+  font-family: "FFWD Sans";
+  src: url("FFWDSans[wght].woff2") format("woff2");
+  font-weight: 300 700;
+}
+@font-face {
+  font-family: "FFWD Sans";
+  src: url("FFWDSans-Italic[wght].woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: "FFWD Mono";
+  src: url("FFWDMono[wght].woff2") format("woff2");
+  font-weight: 300 700;
+}
+body, .subtitle { font-family: "FFWD Sans", sans-serif; }
+.timecode, .stats { font-family: "FFWD Mono", monospace; }
+.tile:focus .title { font-weight: 560; }
+.pin-code { font-feature-settings: "ss01"; }</pre>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">FFWD Sans, FFWD Sans Italic and FFWD Mono 0.100</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const sansChars = "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſƏƠơƯưǼǽǾǿȘșȚțȷəʹʻʼˆˇˉ˘˙˚˛˜˝ʹ͵;΄΅Ά·ΈΉΊΌΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώϏϗЁЂЄІЇЈЉЊЋЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяёђєіїјљњћўџҐґҒғҖҗҚқҢңҮүҰұҲҳҶҷҺһӘәӢӣӨөӮӯ฿ẀẁẂẃẄẅẞẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ–—‖‘’‚“”„†‡•…‰′″‹›⁄⁴⁵⁶⁷⁸⁹₁₂₃₄₅₆₇₈₉₡₦₨₩₪₫€₭₮₱₲₴₵₸₹₺₼₽₾₿ℓ№™Ω℮⅓⅔←↑→↓↔↕↖↗↘↙∂∅∆∏∑−√∞∫≈≠≤≥⏏⏩⏪⏭⏮⏯⏴⏵⏶⏷⏸⏹⏺Ⓓ■□▪▫▲△▴▵▶▷▸▹▼▽▾▿◀◁◂◃◆◇◊○●◦⟨⟩";
+  const monoChars = '!"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿıŒœŠšŸŽžƒȷˆˇ˚˜–—‘’‚“”„†‡•…‰‹›€™←↑→↓↔⏏⏩⏪⏭⏮⏯⏴⏵⏶⏷⏸⏹⏺─│┌┐└┘├┤┬┴┼╭╮╯╰▀▁▂▃▄▅▆▇█▉▊▋▌▍▎▏▐░▒▓▔▕▖▗▘▙▚▛▜▝▞▟■□▲▶▼◀○●✓✕';
+  const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const notes = {
+    sans: 'Latin, Greek and Cyrillic: all of Latin Extended-A and Google Fonts’ Latin Core, Latin Plus and Vietnamese sets, Greek Core and Cyrillic Core, with combining accents, currency signs, superiors and inferiors, maths, arrows and geometric shapes.',
+    mono: 'Basic Latin, Latin-1 with Windows-1252 extras, arrows, media controls, geometric shapes, box drawing and block elements.'
+  };
+  const showCs = fam => {
+    $('cs').innerHTML = [...(fam === 'mono' ? monoChars : sansChars)].map(c => `<div title="U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}">${esc(c)}</div>`).join('');
+    $('cs').classList.toggle('mono', fam === 'mono');
+    $('cs-note').textContent = notes[fam];
+    $('cs-sans').setAttribute('aria-pressed', fam === 'sans');
+    $('cs-mono').setAttribute('aria-pressed', fam === 'mono');
+  };
+  $('cs-sans').addEventListener('click', () => showCs('sans'));
+  $('cs-mono').addEventListener('click', () => showCs('mono'));
+  showCs('sans');
+
+  // tester
+  const samples = {
+    sans: $('tt-text').value,
+    mono: 'Next episode in 00:00:09\n3840x2160 · HDR10 · 0x1F\nIl1| O0o rn m — ▶ ⏸ ● LIVE'
+  };
+  let fam = $('tt-fam').value;
+  const apply = () => {
+    const ta = $('tt-text'), mono = $('tt-fam').value === 'mono';
+    ta.style.fontFamily = mono ? 'var(--mono)' : 'var(--sans)';
+    $('tt-ss02l').hidden = !mono;
+    $('tt-tnuml').hidden = mono;
+    $('tt-itall').hidden = mono;
+    ta.style.fontStyle = !mono && $('tt-ital').checked ? 'italic' : 'normal';
+    ta.style.fontWeight = $('tt-weight').value;
+    $('tt-weightv').textContent = $('tt-weight').value;
+    ta.style.fontSize = $('tt-size').value + 'px';
+    $('tt-sizev').textContent = $('tt-size').value;
+    const f = [`"calt" ${$('tt-calt').checked ? 1 : 0}`];
+    if ($('tt-ss01').checked) f.push('"ss01"');
+    if (mono && $('tt-ss02').checked) f.push('"ss02"');
+    if (!mono && $('tt-tnum').checked) f.push('"tnum"');
+    ta.style.fontFeatureSettings = f.join(',');
+    $('tester').classList.toggle('video', $('tt-video').checked);
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 4 + 'px';
+  };
+  $('tt-fam').addEventListener('change', () => {
+    const ta = $('tt-text'), next = $('tt-fam').value;
+    if (ta.value === samples[fam]) ta.value = samples[next];
+    fam = next;
+    apply();
+  });
+  ['tt-weight', 'tt-size', 'tt-calt', 'tt-ss01', 'tt-ss02', 'tt-tnum', 'tt-ital', 'tt-video', 'tt-text'].forEach(id => $(id).addEventListener('input', apply));
+  document.fonts.ready.then(apply);
+  apply();
+
+  // player
+  const total = 1 * 3600 + 58 * 60 + 4;
+  let t = 42 * 60 + 17, playing = true, si = 0;
+  const subs = ['She said the tide would turn at 04:12.', 'We waited anyway.', 'Lights on the water — 3 boats, then 2.', '“Is it recording?” “Since midnight.”'];
+  const fmt = s => [s / 3600 | 0, (s % 3600) / 60 | 0, s % 60].map(n => String(n).padStart(2, '0')).join(':');
+  const draw = () => {
+    $('tc').textContent = `${fmt(t)} / ${fmt(total)}`;
+    $('bar').style.width = (t / total * 100).toFixed(2) + '%';
+  };
+  const tick = () => {
+    if (!playing) return;
+    t = (t + 1) % total;
+    if (t % 4 === 0) { si = (si + 1) % subs.length; $('sub').textContent = subs[si]; }
+    const buf = (10 + 4 * Math.abs(Math.sin(t / 9))).toFixed(1);
+    $('stats').textContent = `1920x1080 @ 60fps\nH.265 · ${(7.6 + 1.4 * Math.abs(Math.cos(t / 7))).toFixed(1)} Mbps\nbuffer ${buf}s · dropped 0`;
+    draw();
+  };
+  const ticker = setInterval(tick, 1000);
+  $('play').addEventListener('click', () => {
+    playing = !playing;
+    $('play').textContent = playing ? '⏸' : '▶';
+    $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  });
+  $('prev').addEventListener('click', () => { t = Math.max(0, t - 30); draw(); });
+  $('next').addEventListener('click', () => { t = Math.min(total - 1, t + 30); draw(); });
+  draw();
+
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('css').textContent); $('copy').textContent = 'Copied'; }
+    catch (e) { $('copy').textContent = 'Select and copy'; }
+    setTimeout(() => { $('copy').textContent = 'Copy'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>

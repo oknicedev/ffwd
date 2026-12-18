@@ -1,0 +1,15 @@
+// ffwd.oknice.dev: a Cloudflare Workers static-assets site, like the other OK, nice! projects.
+// Every push to main is deployed by Workers Builds (Cloudflare's Git integration), with build
+// command `node site/build.mjs`. index.html, og.jpg, FFWD.zip (the download), fonts/ and img/
+// are served; site/.assetsignore keeps the rest out.
+{
+  "name": "ffwd",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  // The oknice.dev zone is in the same Cloudflare account.
+  "routes": [
+    { "pattern": "ffwd.oknice.dev", "custom_domain": true }
+  ]
+}

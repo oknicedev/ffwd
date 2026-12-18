@@ -1,0 +1,6 @@
+# site sources that must not be served: index.html, og.jpg, FFWD.zip, fonts/ and img/ are public
+.assetsignore
+README.md
+build.mjs
+img/CREDITS.md
+.DS_Store
