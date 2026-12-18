@@ -28,6 +28,7 @@ they sit together on one line.
 | `specimen/` | Specimen page for both typefaces (open it through a local server so the fonts load) |
 | `site/` | The landing page at ffwd.oknice.dev, deployed from `wrangler.jsonc` like the other OK, nice! projects; see `site/README.md` |
 | `pack_site.py` | Copies the web fonts into `site/fonts/`, packs the `site/FFWD.zip` download and draws `site/og.jpg` |
+| `publish.sh` | Rebuilds every font and the site in one go; push to `main` to publish ffwd.oknice.dev |
 
 ## FFWD Sans
 

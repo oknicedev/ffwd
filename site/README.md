@@ -12,8 +12,10 @@ fast-forward hero, a type tester, subtitles, title art, a streaming app and more
 | `img/` | Photos for the posters, billboard and phone screens. Sources in `img/CREDITS.md`. |
 | `build.mjs` | Sanity-checks the page and the files above. |
 
-After changing the fonts: run the font scripts, then `.venv/bin/python pack_site.py`, and bump
-the `?v=` on the `@font-face` URLs in `index.html` so browsers fetch the new files.
+After changing the fonts: run `./publish.sh` from the project root. It rebuilds every font,
+copies the web fonts here, stamps the `@font-face` URLs with `?v=<hash>` so browsers fetch the
+new files, repacks `FFWD.zip` and `og.jpg`, and runs `build.mjs`. Builds are repeatable: unchanged
+sources give byte-identical files. `./publish.sh --push` also commits and pushes.
 
 Preview: `python3 -m http.server 4178 --directory site`, then open http://localhost:4178.
 

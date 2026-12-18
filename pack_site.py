@@ -2,13 +2,16 @@
 
     .venv/bin/python pack_site.py
 
-- copies the variable WOFF2 fonts the page itself uses into site/fonts/
+- copies the variable WOFF2 fonts the pages use into site/fonts/ and specimen/fonts/,
+  and stamps each @font-face URL with ?v=<hash of the file>, so browsers fetch new fonts
 - packs site/FFWD.zip, the download: variable, static TTF and static WOFF2
 - draws site/og.jpg, the 1200 x 630 social preview, in FFWD Sans
 
 Run it after sans.py, sans_italic.py, build.py and vf.py.
 """
+import hashlib
 import os
+import re
 import shutil
 import zipfile
 
@@ -35,21 +38,32 @@ Licensed under the SIL Open Font License 1.1.
 
 
 def web_fonts():
-    for src, dst in WEB.items():
-        shutil.copyfile(os.path.join(FONTS, "variable", src), os.path.join(SITE, "fonts", dst))
+    for page in ("site", "specimen"):
+        root = os.path.join(HERE, page)
+        html_path = os.path.join(root, "index.html")
+        html = open(html_path, encoding="utf-8").read()
+        for src, dst in WEB.items():
+            data = open(os.path.join(FONTS, "variable", src), "rb").read()
+            with open(os.path.join(root, "fonts", dst), "wb") as f:
+                f.write(data)
+            v = hashlib.sha256(data).hexdigest()[:8]
+            html = re.sub(r"fonts/" + re.escape(dst) + r"(\?v=[^)\"']*)?", f"fonts/{dst}?v={v}", html)
+        open(html_path, "w", encoding="utf-8").write(html)
 
 
 def pack():
     out = os.path.join(SITE, "FFWD.zip")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        z.writestr("FFWD/README.txt", READ_ME)
+        # fixed dates, so the zip only changes when a font does
+        put = lambda name, data: z.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+        put("FFWD/README.txt", READ_ME)
         for sub in ("variable", "ttf", "woff2"):
             for f in sorted(os.listdir(os.path.join(FONTS, sub))):
                 if f.endswith((".ttf", ".woff2")):
-                    z.write(os.path.join(FONTS, sub, f), f"FFWD/{sub}/{f}")
+                    put(f"FFWD/{sub}/{f}", open(os.path.join(FONTS, sub, f), "rb").read())
         lic = os.path.join(HERE, "OFL.txt")
         if os.path.exists(lic):
-            z.write(lic, "FFWD/OFL.txt")
+            put("FFWD/OFL.txt", open(lic, "rb").read())
     return out
 
 
