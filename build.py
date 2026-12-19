@@ -1715,8 +1715,14 @@ def star(g, d):
 
 @glyph("uni2606", 0x2606)
 def white_star(g, d):
-    # ☆: the ★ outline; the pen stops thickening so the counter stays open
-    outline_poly(g, d, star_pts(), min(d.sw * 0.75, 58))
+    # ☆: the ★ with an inset star cut out; the rim stops thickening so the counter stays open
+    pts = star_pts()
+    star(g, d)
+    ins = inset_poly(pts, min(d.sw * 0.55, 42))
+    p = g.cut().M(*ins[0])
+    for q in ins[1:]:
+        p.L(*q)
+    p.Z()
 
 
 # ------------------------------------------------------------ app icons ----
