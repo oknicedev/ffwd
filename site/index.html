@@ -98,7 +98,7 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .screen::after{content:"";position:absolute;inset:0 0 auto;height:30%;background:linear-gradient(rgb(0 0 0/.62),rgb(0 0 0/.38) 40%,rgb(0 0 0/.12) 75%,transparent);pointer-events:none}
 .osd{z-index:1;position:absolute;top:4.5%;left:4%;right:4%;display:flex;justify-content:space-between;gap:12px;font-size:max(13px,1.7cqw);color:#fff}
 .osd b{font-weight:600}
-.sub{position:absolute;left:0;right:0;bottom:8%;padding-inline:7%;text-align:center;font-size:var(--ss,4.2cqw);line-height:1.24;font-weight:var(--sw,500);color:#fff;text-shadow:0 0 .14em #000,0 .05em .12em #000c;opacity:0;transition:opacity .22s}
+.sub{position:absolute;left:0;right:0;bottom:8%;padding-inline:7%;text-align:center;font-size:var(--ss,4.2cqw);line-height:1.24;font-weight:var(--sw,700);color:#fff;text-shadow:0 0 .14em #000,0 .05em .12em #000c;opacity:0;transition:opacity .22s}
 .sub.on{opacity:1}
 .sub .i{font-style:italic}
 .pc{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 16px;background:#0c0d12;color:#fff;font-size:15px}
@@ -732,7 +732,7 @@ footer .foot-text a{color:var(--fg)}
         <button class="pill" data-v="4.2cqw" aria-pressed="true" style="--on:#07081a"><span>M</span></button>
         <button class="pill" data-v="5.4cqw" aria-pressed="false" style="--on:#07081a"><span>L</span></button>
       </div>
-      <label class="ctl" for="sw" style="flex:1 1 260px;gap:14px"><span>Weight</span><input type="range" id="sw" min="300" max="900" value="500"><span class="read" id="swr">wght 500</span></label>
+      <label class="ctl" for="sw" style="flex:1 1 260px;gap:14px"><span>Weight</span><input type="range" id="sw" min="300" max="900" value="700"><span class="read" id="swr">wght 700</span></label>
     </div>
     <p class="note">Sample scene and dialogue, made up for this page, in English, Swedish, Icelandic and Norwegian.</p>
   </div>
@@ -802,7 +802,7 @@ footer .foot-text a{color:var(--fg)}
     </div>
     <div class="st-stills">
 <h3>Straight from the stream</h3>
-<p class="note">One decoded frame per font: the same text, footage and position, at 480p and 1&nbsp;Mbit/s. Enlarged with no smoothing, so you see the pixels the viewer gets.</p>
+<p class="note">One decoded frame per font: the same text, footage and position, at 480p and 1&nbsp;Mbit/s. Enlarged with no smoothing.</p>
 <div class="st-sg">
 <figure class="me"><img src="img/stream/ffwd-sans.png" width="127" height="21" alt="FFWD Sans Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Sans Bold</figcaption></figure>
 <figure><img src="img/stream/montserrat.png" width="127" height="21" alt="Montserrat Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Montserrat Bold</figcaption></figure>
