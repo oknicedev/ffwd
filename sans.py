@@ -2947,12 +2947,13 @@ for _cp, _w, _h, _open in [(0x25C6, 620, 620, 0), (0x25C7, 620, 620, 1), (0x25CA
 
 @glyph(uname(0x25CB), 0x25CB, sp="AA")
 def whitecircle(g, d):
-    ring(g, 320, MA, 320, 320, d.s * 0.86, d.s * 0.86, k=KD)
+    # true circles (○ ● and the record key ⏺), not the squircle of the dots
+    ring(g, 320, MA, 320, 320, d.s * 0.86, d.s * 0.86, k=M.KC)
 
 
 @glyph(uname(0x25CF), 0x25CF, sp="AA")
 def blackcircle(g, d):
-    dot(g, 320, MA, 320)
+    g.fpen().arc(320, MA, 320, 320, 0, 4, M.KC).Z()
 
 
 # ------------------------------------------------------------- stream marks
