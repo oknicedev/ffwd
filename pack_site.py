@@ -115,13 +115,19 @@ def og():
     big = ttf("FFWDSans-Medium.ttf", 330)
     for dx, col in ((-44, "#4d57ff"), (-22, "#ff5b3a"), (0, "#ffffff")):
         dr.text((70 + dx + 44, 60), "FFWD", font=big, fill=col)
-    dr.text((70, 440), "Type that keeps up.", font=ttf("FFWDSans-Bold.ttf", 60), fill="#ffffff")
+    head = ttf("FFWDSans-Bold.ttf", 60)
+    base = 440 + head.getmetrics()[0]         # baseline of the headline
+    dr.text((70, base), "Type that keeps up.", font=head, fill="#ffffff", anchor="ls")
     dr.text((70, 520), "Sans · Sans Italic · Mono  ·  free, variable 300–900", font=ttf("FFWDSans-Regular.ttf", 32), fill="#a6ecff")
+    # the URL sits on the headline's baseline, its right edge flush with the wordmark's D
+    right = dr.textbbox((70 + 44, 60), "FFWD", font=big)[2]
     tc = ttf("FFWDMono-Medium.ttf", 30)
-    dr.text((W - 70, 532), "ffwd.oknice.dev", font=tc, fill="#ffffff", anchor="ra")
+    dr.text((right, base), "ffwd.oknice.dev", font=tc, fill="#ffffff", anchor="rs")
+    cap = -dr.textbbox((0, 0), "H", font=tc, anchor="ls")[1]
     url_w = dr.textlength("ffwd.oknice.dev", font=tc)
-    m = mark(64)
-    im.paste(m, (round(W - 70 - url_w - 14 - 64), 523), m)
+    size = round(cap * 1.3 * 60 / 44)         # the triangles a little taller than the caps
+    m = mark(size)
+    im.paste(m, (round(right - url_w - 14 - size), round(base - cap / 2 - size / 2)), m)
     out = os.path.join(SITE, "og.jpg")
     im.save(out, quality=86, optimize=True, progressive=True)
     return out
