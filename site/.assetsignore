@@ -1,4 +1,4 @@
-# site sources that must not be served: index.html, og.jpg, FFWD.zip, fonts/ and img/ are public
+# site sources that must not be served: index.html, og.jpg, FFWD.zip, morph.json, fonts/ and img/ are public
 .assetsignore
 README.md
 build.mjs

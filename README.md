@@ -32,7 +32,8 @@ their own shapes.
 | `proof.py` | Sanity checks and PNG proof sheets for the Mono, in `proofs/` |
 | `specimen/` | Specimen page for both typefaces (open it through a local server so the fonts load) |
 | `site/` | The landing page at ffwd.oknice.dev, deployed from `wrangler.jsonc` like the other OK, nice! projects; see `site/README.md` |
-| `pack_site.py` | Copies the web fonts into `site/fonts/`, packs the `site/FFWD.zip` download and draws `site/og.jpg` |
+| `pack_site.py` | Copies the web fonts into `site/fonts/`, packs the `site/FFWD.zip` download, draws `site/og.jpg` and writes `site/morph.json` |
+| `morph_data.py` | Outlines of the site's morphing glyph: each keyframe (character, style, weight) from the static fonts, overlaps removed and flattened |
 | `publish.sh` | Rebuilds every font and the site in one go; push to `main` to publish ffwd.oknice.dev |
 
 ## FFWD Sans

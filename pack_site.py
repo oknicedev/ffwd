@@ -6,6 +6,7 @@
   and stamps each @font-face URL with ?v=<hash of the file>, so browsers fetch new fonts
 - packs site/FFWD.zip, the download: variable, static TTF and static WOFF2
 - draws site/og.jpg, the 1200 x 630 social preview, in FFWD Sans
+- writes site/morph.json, the outlines of the morphing glyph (morph_data.py)
 
 Run it after sans.py, sans_italic.py, build.py and vf.py.
 """
@@ -17,6 +18,8 @@ import zipfile
 
 from PIL import Image, ImageDraw, ImageFont
 
+import morph_data
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS, SITE = os.path.join(HERE, "fonts"), os.path.join(HERE, "site")
 
@@ -27,10 +30,11 @@ WEB = {"FFWDSans[wght].woff2": "FFWDSans-VF.woff2",
 READ_ME = """FFWD: a type family for video streaming. Version 0.100.
 https://ffwd.oknice.dev
 
-variable/  FFWD Sans, FFWD Sans Italic and FFWD Mono, weight 300-700 (TTF for
-           desktop and apps, WOFF2 for the web). Use these where you can.
-ttf/       Static Light, Regular, Medium and Bold, autohinted, for platforms
-           without variable-font support.
+variable/  FFWD Sans and FFWD Sans Italic, weight 300-900, and FFWD Mono,
+           weight 300-700 (TTF for desktop and apps, WOFF2 for the web).
+           Use these where you can.
+ttf/       Static Light, Regular, Medium and Bold, plus ExtraBold and Black for
+           Sans, autohinted, for platforms without variable-font support.
 woff2/     The same static fonts for the web.
 
 Licensed under the SIL Open Font License 1.1.
@@ -86,5 +90,5 @@ def og():
 
 if __name__ == "__main__":
     web_fonts()
-    for f in (pack(), og()):
+    for f in (pack(), og(), morph_data.build()):
         print(os.path.relpath(f, HERE), os.path.getsize(f), "bytes")

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-for (const f of ["index.html", "og.jpg", "FFWD.zip", "fonts/FFWDSans-VF.woff2", "fonts/FFWDSans-Italic-VF.woff2", "fonts/FFWDMono-VF.woff2"]) {
+for (const f of ["index.html", "og.jpg", "FFWD.zip", "fonts/FFWDSans-VF.woff2", "fonts/FFWDSans-Italic-VF.woff2", "fonts/FFWDMono-VF.woff2", "morph.json"]) {
   if (!existsSync(join(here, f))) throw new Error(`site/${f} is missing: run pack_site.py`);
 }
 const html = readFileSync(join(here, "index.html"), "utf8");

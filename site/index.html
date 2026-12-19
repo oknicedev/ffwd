@@ -135,8 +135,7 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 @media(max-width:820px){.morph{grid-template-columns:1fr}}
 .mstage{position:relative;height:clamp(320px,44vw,580px);border-radius:16px;overflow:hidden;background:radial-gradient(60% 70% at 50% 55%,#3646ff,#0b1466 72%);isolation:isolate;container-type:size;box-shadow:0 40px 70px -34px #000c}
 .mstage::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff12 1px,transparent 1px) 0 0/100% 12.5cqh,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/12.5cqh 100%;z-index:-1}
-.mg{position:absolute;inset:0;display:grid;place-items:center;font-size:58cqh;line-height:1;color:#fff;opacity:0;filter:blur(16px);transform:scale(.88);transition:opacity .45s,filter .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.mg.on{opacity:1;filter:none;transform:none}
+.msvg{position:absolute;inset:7% 4% 9%;width:92%;height:84%;color:#fff;overflow:visible}
 .mstage .mtag{position:absolute;left:16px;bottom:14px;font:500 14px/1 "FFWD Mono",ui-monospace,monospace;opacity:.75}
 .mspec{display:flex;flex-direction:column;gap:22px}
 .mspec dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:baseline}
@@ -611,11 +610,11 @@ footer .foot-text a{color:var(--fg)}
   <div class="in">
     <div class="head">
       <div><div class="kicker">Shape-shifter</div><h2>One letter, never the same twice</h2></div>
-      <p>One glyph slides along the weight axis, switches between Sans, Italic and Mono, and turns into the next character: Latin, Greek, Cyrillic or Vietnamese. The same strokes run through the whole family, so every step still looks like FFWD.</p>
+      <p>One glyph never stops moving. Its outline flows into the next character while it changes weight and switches between Sans, Italic and Mono, through Latin, Greek, Cyrillic and Vietnamese. Every shape it lands on is the real font.</p>
     </div>
     <div class="morph">
-      <div class="mstage" role="img" aria-label="A large letter that keeps changing its weight, style and character">
-        <span class="mg" id="mga" aria-hidden="true"></span><span class="mg" id="mgb" aria-hidden="true"></span>
+      <div class="mstage" role="img" aria-label="A large letter whose outline keeps flowing into another character, weight and style">
+        <svg class="msvg" viewBox="-600 -1090 1200 1400" aria-hidden="true"><path id="mpath" fill="currentColor" fill-rule="nonzero"/></svg>
         <span class="mtag" id="mtag" aria-hidden="true"></span>
       </div>
       <div class="mspec">
@@ -1417,63 +1416,127 @@ if (matchMedia('(max-width: 640px)').matches) $('tsz').value = 36;   // 96px is 
 tester();
 
 /* ---------- morph ---------- */
-const MC = [['a', 'Latin'], ['Ж', 'Cyrillic'], ['λ', 'Greek'], ['&', 'Symbol'], ['ẞ', 'Latin'], ['ự', 'Vietnamese'], ['g', 'Latin'], ['Ω', 'Greek'],
-  ['ф', 'Cyrillic'], ['7', 'Figure'], ['ð', 'Latin'], ['ξ', 'Greek'], ['Я', 'Cyrillic'], ['@', 'Symbol'], ['k', 'Latin'], ['ỗ', 'Vietnamese'],
-  ['€', 'Currency'], ['R', 'Latin'], ['ж', 'Cyrillic'], ['ß', 'Latin'], ['?', 'Symbol'], ['þ', 'Latin'], ['Ψ', 'Greek'], ['₴', 'Currency']];
-const MS = [{n: 'FFWD Sans', k: 'Sans', it: false, mono: false, max: 900},
-  {n: 'FFWD Sans Italic', k: 'Ital', it: true, mono: false, max: 900},
-  {n: 'FFWD Mono', k: 'Mono', it: false, mono: true, max: 700}];
+/* Keyframes (character, style, weight) come from morph.json, made by morph_data.py from the static
+   fonts. Between two keyframes every contour of one is paired with a contour of the next (shapes
+   with shapes, holes with holes; a contour with no partner shrinks to a point or grows from one),
+   both are resampled to the same number of points, keeping their corners, and the start points are
+   lined up so each point travels the least. Then all of it interpolates at once. */
+const MN = 256, MMOVE = 1.5, MHOLD = 0.75;
+const MSN = {sans: 'Sans', italic: 'Ital', mono: 'Mono'};
 const WN = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']];
-const MDUR = 2.4, MTW = 1.7;
 const mEase = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
-let mCur = $('mga'), mOld = $('mgb'), mi = 0, ms = 0, mw = 300, mw0 = 300, mw1 = 880, mt = 0, mPlay = !reduce;
+let MK = null, mk = 0, mt = MMOVE, mPlay = !reduce, mOnce = false, mCache = new Map();
 const mHist = [];
-function mApply(el, c, st) {
-  el.textContent = c[0];
-  el.style.fontFamily = st.mono ? '"FFWD Mono",ui-monospace,monospace' : '';
-  el.style.fontStyle = st.it ? 'italic' : 'normal';
+function mRings(flat) {
+  return flat.map(f => {
+    const p = []; let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < f.length; i += 2) p.push([f[i], -f[i + 1]]);
+    p.forEach((q, i) => { const r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; cx += q[0]; cy += q[1]; });
+    return {p, a: a / 2, cx: cx / p.length, cy: cy / p.length};
+  });
 }
-function mRead() {
-  const c = MC[mi], st = MS[ms], w = Math.round(mw);
+function mResample(p, N) {
+  const n = p.length, L = p.map((q, i) => { const r = p[(i + 1) % n]; return Math.hypot(r[0] - q[0], r[1] - q[1]); });
+  const tot = L.reduce((x, y) => x + y, 0), out = [];
+  if (n >= N) {                       // more vertices than slots: even steps along the outline
+    let i = 0, acc = 0;
+    for (let k = 0; k < N; k++) {
+      const d = k * tot / N;
+      while (acc + L[i] < d) { acc += L[i]; i++; }
+      const t = L[i] ? (d - acc) / L[i] : 0, q = p[i], r = p[(i + 1) % n];
+      out.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]);
+    }
+    return out;
+  }
+  const want = L.map(l => l / tot * (N - n)), add = want.map(Math.floor);   // keep every vertex, so corners stay sharp
+  let rem = N - n - add.reduce((x, y) => x + y, 0);
+  want.map((w, i) => [w - add[i], i]).sort((x, y) => y[0] - x[0]).slice(0, rem).forEach(([, i]) => add[i]++);
+  p.forEach((q, i) => {
+    const r = p[(i + 1) % n]; out.push(q);
+    for (let j = 1; j <= add[i]; j++) { const t = j / (add[i] + 1); out.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]); }
+  });
+  return out;
+}
+function mAlign(A, ra, B, rb) {      // rotate B's start so each point moves least (relative to the centroids)
+  let best = 0, bd = Infinity;
+  for (let o = 0; o < MN; o += 2) {
+    let d = 0;
+    for (let i = 0; i < MN && d < bd; i += 4) {
+      const a = A[i], b = B[(i + o) % MN];
+      d += (a[0] - ra.cx - b[0] + rb.cx) ** 2 + (a[1] - ra.cy - b[1] + rb.cy) ** 2;
+    }
+    if (d < bd) { bd = d; best = o; }
+  }
+  return B.map((_, i) => B[(i + best) % MN]);
+}
+function mPair(X, Y) {
+  const c = [];
+  X.forEach((x, i) => Y.forEach((y, j) => c.push([Math.hypot(x.cx - y.cx, x.cy - y.cy) + 0.6 * Math.abs(Math.sqrt(Math.abs(x.a)) - Math.sqrt(Math.abs(y.a))), i, j])));
+  c.sort((u, v) => u[0] - v[0]);
+  const ux = new Set(), uy = new Set(), pairs = [];
+  for (const [, i, j] of c) if (!ux.has(i) && !uy.has(j)) { ux.add(i); uy.add(j); pairs.push([X[i], Y[j]]); }
+  X.forEach((x, i) => ux.has(i) || pairs.push([x, null]));
+  Y.forEach((y, j) => uy.has(j) || pairs.push([null, y]));
+  return pairs;
+}
+function mBuild(ka, kb) {
+  const RA = mRings(ka.r), RB = mRings(kb.r);
+  const sign = R => Math.sign(R.reduce((m, r) => Math.abs(r.a) > Math.abs(m.a) ? r : m, R[0]).a);
+  const sa = sign(RA), sb = sign(RB);
+  const split = (R, s) => [R.filter(r => Math.sign(r.a) === s), R.filter(r => Math.sign(r.a) !== s)];
+  const [oa, ha] = split(RA, sa), [ob, hb] = split(RB, sb);
+  const flip = sa !== sb;
+  const dot = r => Array.from({length: MN}, () => [r.cx, r.cy]);
+  return [...mPair(oa, ob), ...mPair(ha, hb)].map(([x, y]) => {
+    if (!y) return [mResample(x.p, MN), dot(x)];
+    const yb = flip ? {...y, p: [...y.p].reverse()} : y;
+    if (!x) return [dot(y), mResample(yb.p, MN)];
+    const A = mResample(x.p, MN);
+    return [A, mAlign(A, x, mResample(yb.p, MN), y)];
+  });
+}
+function mDraw(pairs, e) {
+  let d = '';
+  for (const [A, B] of pairs) {
+    d += 'M';
+    for (let i = 0; i < MN; i++) d += (A[i][0] + (B[i][0] - A[i][0]) * e).toFixed(1) + ' ' + (A[i][1] + (B[i][1] - A[i][1]) * e).toFixed(1) + (i < MN - 1 ? 'L' : 'Z');
+  }
+  $('mpath').setAttribute('d', d);
+}
+function mRead(ka, kb, e) {
+  const k = e < 0.5 ? ka : kb, w = Math.round(ka.w + (kb.w - ka.w) * e);
   const near = WN.reduce((a, b) => Math.abs(b[0] - w) < Math.abs(a[0] - w) ? b : a);
-  $('mfam').textContent = st.n;
+  $('mfam').textContent = k.f;
   $('mwv').textContent = w;
   $('mwn').textContent = (near[0] === w ? '' : '≈ ') + near[1];
   $('mbar').style.width = ((w - 300) / 6).toFixed(1) + '%';
-  $('mch').textContent = c[0];
-  $('muni').textContent = 'U+' + c[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
-  $('mscr').textContent = c[1];
-  $('mtag').textContent = st.k + ' · wght ' + w;
+  $('mch').textContent = k.c;
+  $('muni').textContent = 'U+' + k.c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+  $('mscr').textContent = k.s;
+  $('mtag').textContent = MSN[k.st] + ' · wght ' + w;
 }
 function mTrail() {
-  const tiles = mHist.map(([c, si, w]) => {
-    const st = MS[si];
-    return `<li style="font-weight:${w};font-style:${st.it ? 'italic' : 'normal'}${st.mono ? ';font-family:\'FFWD Mono\',ui-monospace,monospace' : ''}">${esc(c)}<small>${st.k} ${w}</small></li>`;
-  });
+  const tiles = mHist.map(k => `<li style="font-weight:${k.w};font-style:${k.st === 'italic' ? 'italic' : 'normal'}${k.st === 'mono' ? ';font-family:\'FFWD Mono\',ui-monospace,monospace' : ''}">${esc(k.c)}<small>${MSN[k.st]} ${k.w}</small></li>`);
   while (tiles.length < 8) tiles.push('<li></li>');
   $('mtrail').innerHTML = tiles.join('');
 }
-function mNext() {
-  mHist.unshift([MC[mi][0], ms, Math.round(mw)]); mHist.length = Math.min(mHist.length, 8); mTrail();
-  mi = (mi + 1) % MC.length;
-  ms = (ms + 1 + Math.floor(Math.random() * 2)) % MS.length;   // always a different style
-  const st = MS[ms];
-  mw0 = Math.min(mw, st.max);
-  mw1 = mw0 < (300 + st.max) / 2 ? st.max - Math.random() * (st.max - 600) : 300 + Math.random() * 140;
-  mt = 0;
-  [mCur, mOld] = [mOld, mCur];
-  mApply(mCur, MC[mi], st);
-  mCur.style.fontWeight = Math.round(mw0);
-  mOld.classList.remove('on'); mCur.classList.add('on');
-  mw = mw0;
+function mShow() {                    // draw the current moment of transition mk -> mk+1
+  const ka = MK[mk], kb = MK[(mk + 1) % MK.length];
+  if (!mCache.has(mk)) mCache.set(mk, mBuild(ka, kb));
+  const e = mEase(Math.min(1, mt / MMOVE));
+  mDraw(mCache.get(mk), e); mRead(ka, kb, e);
 }
+function mLog() {                     // landed on a keyframe: add it to the trail
+  mHist.unshift(MK[(mk + 1) % MK.length]); mHist.length = Math.min(mHist.length, 8); mTrail();
+}
+function mStart() { mk = (mk + 1) % MK.length; mt = 0; }   // begin the move from the shape on screen to the next
 function morph(dt) {
-  if (!mPlay) return;
+  if (!MK || !(mPlay || mOnce)) return;
+  const before = mt;
   mt += dt;
-  mw = mw0 + (mw1 - mw0) * mEase(Math.min(1, mt / MTW));
-  mCur.style.fontWeight = Math.round(mw);
-  mRead();
-  if (mt >= MDUR) mNext();
+  if (before < MMOVE && mt >= MMOVE) { mLog(); if (!mPlay) { mOnce = false; mt = MMOVE; } }
+  if (mPlay && mt >= MMOVE + MHOLD) mStart();
+  mShow();
 }
 function mSetPlay(on) {
   mPlay = on;
@@ -1482,13 +1545,15 @@ function mSetPlay(on) {
 }
 $('mplay').addEventListener('click', () => mSetPlay(!mPlay));
 $('mnext').addEventListener('click', () => {
-  mNext();
-  if (!mPlay) { mt = MTW; mw = mw1; mCur.style.fontWeight = Math.round(mw); }
-  mRead();
+  if (!MK) return;
+  if (mt < MMOVE) { mt = MMOVE; mLog(); mOnce = false; }   // finish the move in progress
+  else { mStart(); if (reduce) { mt = MMOVE; mLog(); } else if (!mPlay) mOnce = true; }
+  mShow();
 });
-mApply(mCur, MC[0], MS[0]); mCur.style.fontWeight = 300; mCur.classList.add('on');
-if (reduce) { mw = mw1; mCur.style.fontWeight = Math.round(mw); }
-mSetPlay(!reduce); mTrail(); mRead();
+fetch('morph.json').then(r => r.json()).then(d => {
+  MK = d; mk = MK.length - 1; mt = MMOVE;   // rest on the first keyframe, then carry on
+  mLog(); mShow(); mSetPlay(!reduce);
+}).catch(err => console.error('morph', err));
 
 /* ---------- loop ---------- */
 let last = performance.now();
