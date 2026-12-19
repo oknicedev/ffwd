@@ -303,7 +303,7 @@ def small_holes(items, max_area):
     return out
 
 
-def nudge_off_holes(g, idx, max_area, step=3, reach=60):
+def nudge_off_holes(g, idx, max_area, step=3, reach=60, dx=0.0, dy=1.0):
     """Move item idx (a bar) up or down by the least amount, within reach, that leaves
     the glyph without pinhole counters: where a crotch tip sits just past the bar's
     edge, the bar cuts off a sliver of counter. Returns the shift."""
@@ -316,12 +316,33 @@ def nudge_off_holes(g, idx, max_area, step=3, reach=60):
     it = g.items[idx]
     for k in range(1, reach // step + 1):
         for sg in (-1, 1):
-            dy = sg * k * step
-            it[1].map(lambda x_, y_: (x_, y_ + dy))
-            if not small_holes(g.items, max_area) and big() == want:
-                return dy
-            it[1].map(lambda x_, y_: (x_, y_ - dy))
+            m = sg * k * step
+            it[1].map(lambda x_, y_: (x_ + m * dx, y_ + m * dy))
+            if not small_holes(g.items, max_area) and big() >= want:
+                return m
+            it[1].map(lambda x_, y_: (x_ - m * dx, y_ - m * dy))
     return 0
+
+
+def fit_x(g, xmin=40, xmax=560):
+    """Squeeze the whole glyph horizontally (skeleton only) to sit inside xmin..xmax."""
+    b = _outline_of(g.items).bounds
+    if b[0] >= xmin and b[2] <= xmax:
+        return
+    k = min(1.0, (xmax - xmin) / (b[2] - b[0]))
+    x0 = max(xmin, b[0]) if b[2] - b[0] <= xmax - xmin else xmin
+    g.xform(lambda x, y: (x0 + (x - b[0]) * k, y), 0)
+
+
+def fig_w(d, k, gr=0.35):
+    """Pen for small figures (superiors, fractions, ordinals): k*sw up to Regular, then
+    only a third of the growth, so their tiny counters stay open at Bold."""
+    return k * min(d.sw, 84) + k * gr * max(0.0, d.sw - 84)
+
+
+def bar_w(d):
+    """Pen for currency bars: lighter at Bold so they don't choke the letter's counters."""
+    return d.sw * (0.8 - 0.2 * min(1.0, max(0.0, (d.sw - 84) / 42)))
 
 
 def tt_glyph(path):
@@ -795,8 +816,9 @@ def zero(g, d):
 @glyph("zero.slash")
 def zero_slash(g, d):
     zero_ring(g, d)
-    ix = (digit_rx(d) + 8 - d.h) * 0.55
-    iy = (d.cry - d.h) * 0.55
+    # the slash runs into the ring at every weight (as in the Sans): a floating slash
+    # pinched the counter from Regular up; its round ends sit on the ring's centre line
+    ix, iy = (digit_rx(d) + 8) * 0.69, d.cry * 0.69
     g.line((300 + ix, d.ccy + iy), (300 - ix, d.ccy - iy), w=d.sw * 0.92)
 
 
@@ -914,6 +936,7 @@ def numbersign(g, d):
 def dollar(g, d):
     s_shape(g, d, d.dl - 6, d.dr + 6, d.B + 40 - d.o, d.C - 40 + d.o)
     g.line((300, d.C + 60), (300, d.B - 60))
+    nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, step=2, reach=30, dx=1, dy=0)
 
 
 @glyph("percent", 0x25)
@@ -1119,13 +1142,20 @@ def accent(g, d, kind, cx=300, cap=False):
     elif kind == "macron":
         g.line((cx - 120, y0 + 60 * s), (cx + 120, y0 + 60 * s))
     elif kind == "cedilla":
-        g.line((cx, d.B), (cx, -60))
-        g.pen().arc(cx - 8, -125, 85, 65, 1, -1.7)
+        # a lighter pen and a curl that grows with it: at full weight it closed into a pinhole at Bold
+        w = min(d.sw, 104)
+        ry = max(65, w * 0.5 + 30)
+        g.line((cx, d.B), (cx, -60), w=w)
+        g.pen(w).arc(cx - 8, -60 - ry, max(85, w * 0.5 + 44), ry, 1, -1.7)
 
 
 def composite(base, kind, cap):
     def fn(g, d):
-        REG[base](g, d); accent(g, d, kind, cap=cap)
+        REG[base](g, d)
+        n0 = len(g.items)
+        accent(g, d, kind, cap=cap)
+        if kind in ABOVE:
+            keep_clear(g, n0, d.sw * 0.2 + 12, 0, 1, step=2)
     return fn
 
 
@@ -1167,7 +1197,7 @@ def AE(g, d):
     g.line((300, d.C), (300, d.B), (d.Cr, d.B))
     ym = d.B + (d.C - d.B) * 0.52
     g.line((300, ym), (d.Cr - 30, ym))
-    yb = d.B + (d.C - d.B) * 0.30
+    yb = d.B + (d.C - d.B) * (0.30 - 0.12 * min(1, max(0, (d.sw - 56) / 70)))
     g.line((x0 + (300 - x0) * (yb - d.B) / (d.C - d.B), yb), (300, yb))
 
 
@@ -1243,7 +1273,9 @@ def eth(g, d):
     cy, ry = d.cy - 12, d.ry - 12
     g.ell(300, cy, (d.rr - d.rl) / 2, ry)
     g.pen().M(d.rr, cy).C(d.rr, cy + 240, 410, d.A - 30, 225, d.A)
-    g.line((270, d.A - 215), (425, d.A - 115))
+    up = 0.6 * max(0, d.sw - 84)
+    g.line((270, d.A - 215 + up), (425, d.A - 115 + up))
+    nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, step=2, reach=40)
 
 
 @glyph("Thorn", 0xDE)
@@ -1347,13 +1379,15 @@ def copyright_(g, d):
 def ordfeminine(g, d):
     sc = 0.56
     base = CAP - XH * sc
-    build_into(g, d, "a", lambda x, y: (300 + (x - 300) * sc, base + y * sc), d.sw * 0.72)
-    g.line((170, base - 80), (430, base - 80), w=d.sw * 0.72)
+    w = fig_w(d, 0.72)
+    build_into(g, d, "a", lambda x, y: (300 + (x - 300) * sc, base + y * sc), w)
+    g.line((170, base - 80 - 0.3 * max(0, d.sw - 84)), (430, base - 80 - 0.3 * max(0, d.sw - 84)), w=w)
 
 
 @glyph("guillemotleft", 0xAB)
 def guillemotleft(g, d):
-    for dx in (-75, 75):
+    sp = 75 + 0.6 * max(0, d.sw - 84)
+    for dx in (-sp, sp):
         g.line((300 + dx + 65, d.MA + 135), (300 + dx - 65, d.MA), (300 + dx + 65, d.MA - 135))
 
 
@@ -1386,14 +1420,16 @@ def degree(g, d):
 @glyph("plusminus", 0xB1)
 def plusminus(g, d):
     yy = d.MA + 70
-    g.line((140, yy), (460, yy)); g.line((300, yy - 160), (300, yy + 160))
-    g.line((140, yy - 260), (460, yy - 260))
+    hl = 160 - 0.4 * max(0, d.sw - 56)          # shorter arm and a wider gap as the pen grows
+    gp = max(44, d.sw * 0.5 + 16)
+    g.line((140, yy), (460, yy)); g.line((300, yy - hl), (300, yy + hl))
+    g.line((140, yy - hl - d.sw - gp), (460, yy - hl - d.sw - gp))
 
 
 def sup_digit(name):
     def fn(g, d):
         sc = 0.56
-        build_into(g, d, name, lambda x, y: (300 + (x - 300) * sc, CAP * (1 - sc) + y * sc), d.sw * 0.72)
+        build_into(g, d, name, lambda x, y: (300 + (x - 300) * sc, CAP * (1 - sc) + y * sc), fig_w(d, 0.72))
     return fn
 
 
@@ -1422,21 +1458,22 @@ def periodcentered(g, d):
 
 @glyph("cedilla", 0xB8)
 def cedilla(g, d):
-    g.line((300, 40), (300, -60)); g.pen().arc(292, -125, 85, 65, 1, -1.7)
+    accent(g, d, "cedilla", 300)
 
 
 @glyph("ordmasculine", 0xBA)
 def ordmasculine(g, d):
     sc = 0.56
     base = CAP - XH * sc
-    build_into(g, d, "o", lambda x, y: (300 + (x - 300) * sc, base + y * sc), d.sw * 0.72)
-    g.line((170, base - 80), (430, base - 80), w=d.sw * 0.72)
+    w = fig_w(d, 0.72)
+    build_into(g, d, "o", lambda x, y: (300 + (x - 300) * sc, base + y * sc), w)
+    g.line((170, base - 80 - 0.3 * max(0, d.sw - 84)), (430, base - 80 - 0.3 * max(0, d.sw - 84)), w=w)
 
 
 def fraction(num, den):
     def fn(g, d):
         sc = 0.44
-        w = d.sw * 0.66
+        w = fig_w(d, 0.66, 0.15)
         build_into(g, d, num, lambda x, y: (165 + (x - 300) * sc, CAP * (1 - sc) + y * sc), w)
         build_into(g, d, den, lambda x, y: (435 + (x - 300) * sc, y * sc), w)
         g.line((120, 40), (480, 660), w=w)
@@ -1595,8 +1632,10 @@ def trademark(g, d):
     w = d.sw * 0.62
     top = CAP - w / 2
     bot = top - 270
-    g.line((45, top), (255, top), w=w); g.line((150, top), (150, bot), w=w)
-    g.line((300, bot), (300, top), (425, top - 160), (550, top), (550, bot), w=w)
+    xr = 275 - w / 2                      # T bar end; the M starts a clear gap after it
+    x0 = xr + w + max(30, w * 0.45)
+    g.line((45, top), (xr, top), w=w); g.line(((45 + xr) / 2, top), ((45 + xr) / 2, bot), w=w)
+    g.line((x0, bot), (x0, top), ((x0 + 550) / 2, top - 160), (550, top), (550, bot), w=w)
 
 
 # arrows & checks
@@ -1720,12 +1759,15 @@ def mark(g, d, kind, cx=300, case="lower"):
     elif kind == "dotaccent":
         g.dot(cx, y0 - d.h + d.rd, d.rd)
     elif kind == "hungarumlaut":
-        for dx in (-68, 68):
+        dxs = max(68, d.sw * 0.7 + 20)     # apart enough that the two strokes never merge
+        for dx in (-dxs, dxs):
             g.line((cx + dx - 40, y0), (cx + dx + 50, y0 + 150 * s))
     elif kind == "hookabove":
-        ry = 36 + 18 * s
-        cyh = y0 + 150 * s - ry
-        g.pen().arc(cx, cyh, 62, ry, 1.72, -0.95).L(cx - 6, y0)
+        # lighter, with a curl that grows with its pen: at full weight it closed up from Medium on
+        w = min(d.sw, 92)
+        ry = max(36 + 18 * s, w * 0.5 + 24)
+        cyh = y0 + max(150 * s - ry, ry * 0.5)
+        g.pen(w).arc(cx, cyh, max(62, w * 0.5 + 34), ry, 1.72, -0.95).L(cx - 6, y0)
     elif kind == "commaabove":           # the turned comma over g
         rc = d.rd * 0.95
         st = len(g.items)
@@ -1736,8 +1778,12 @@ def mark(g, d, kind, cx=300, case="lower"):
         g.line((cx - 22, y0), (cx + 40, y0 + 160 * s))
     elif kind == "dialytikatonos":
         rr = d.rd
-        g.dot(cx - 128, y0 - d.h + rr, rr); g.dot(cx + 128, y0 - d.h + rr, rr)
+        n_ = len(g.items)
         g.line((cx - 20, y0 - 6), (cx + 30, y0 + 150 * s))
+        for sg in (-1, 1):
+            n1 = len(g.items)
+            g.dot(cx + sg * 128, y0 - d.h + rr, rr)
+            keep_clear(g, n1, d.sw * 0.2 + 12, sg, 0, step=2)
     elif kind == "cedilla":
         accent(g, d, "cedilla", cx)
     elif kind == "ogonek":
@@ -1778,12 +1824,15 @@ def stacked(g, d, kind, cx, case):
         mark(g, d, k2, cx, case)
         dx, dy = cx + side * 118, 70 * s + 20
         g.xform(lambda x, y: (dx + (x - cx) * 0.78, y0 + dy + (y - y0) * 0.78), st)
+        keep_clear(g, st, d.sw * 0.2 + 12, side * 0.5, 0.866, step=2)
         return
     mark(g, d, k1, cx, case)
     st = len(g.items)
     mark(g, d, k2, cx, case)
     dy = (140 if k1 == "circumflex" else 110) * s + d.sw * 0.6 + 24
-    g.xform(lambda x, y: (cx + (x - cx) * 0.86, y0 + dy + (y - y0) * 0.86), st)
+    k_ = 1.0 if k2 == "hookabove" else 0.86      # a shrunk hook curls shut
+    g.xform(lambda x, y: (cx + (x - cx) * k_, y0 + dy + (y - y0) * k_), st)
+    keep_clear(g, st, d.sw * 0.2 + 12, 0, 1, step=2)
 
 
 def horn_at(g, d, x, y):
@@ -1829,10 +1878,23 @@ def comp(base, kind):
             cx -= 38
         if kind == "tonoscap":                       # Greek capitals: tonos to the left
             g.xform(lambda x, y: (150 + (x - 40) * 0.8, y), st)
+            n0 = len(g.items)
             g.line((62, CAP - 130), (108, CAP + 34))
+            keep_clear(g, n0, d.sw * 0.25 + 16, -1, 0, step=2)
             return
+        n0 = len(g.items)
         mark(g, d, kind, cx, base_case(base))
+        # every mark keeps clear of its letter: placed by numbers alone, heavy pens ran
+        # them into it (ľ Ľ ĺ ť) or within a hairline of it
+        if kind == "caronalt":
+            keep_clear(g, n0, d.sw * 0.3 + 12, 1, 0, step=2)
+        elif kind in ABOVE:
+            keep_clear(g, n0, d.sw * 0.2 + 12, 0, 1, step=2)
     return fn
+
+
+ABOVE = {"grave", "acute", "circumflex", "caron", "dieresis", "ring", "tilde", "macron", "breve",
+         "dotaccent", "hungarumlaut", "hookabove", "tonos", "dialytikatonos"}
 
 
 # ------------------------------------------------- Latin special letters ---
@@ -1906,11 +1968,12 @@ def kgreenlandic(g, d):
 
 @glyph("IJ", 0x132)
 def IJ(g, d):
-    g.line((d.Cl - 10, d.C), (d.Cl - 10, d.B))
+    xi = d.Cl - 10 - 0.4 * max(0, d.sw - 84)
+    g.line((xi, d.C), (xi, d.B))
     rx = (d.Cr - 250) / 2
     ry = (d.C - d.B) * 0.30
     cy = d.B - d.o + ry
-    g.pen().M(d.Cr, d.C).L(d.Cr, cy).arc(d.Cr - rx, cy, rx, ry, 0, -1.8)
+    g.pen().M(d.Cr, d.C).L(d.Cr, cy).arc(d.Cr - rx, cy, rx, ry, 0, -1.8 + 0.25 * min(1, max(0, (d.sw - 84) / 42)))
 
 
 @glyph("ij", 0x133)
@@ -2766,7 +2829,8 @@ def colonmonetary(g, d):
 def naira(g, d):
     N(g, d)
     for f in (0.36, 0.64):
-        g.line((d.Cl - 46, CAP * f), (d.Cr + 46, CAP * f), w=d.sw * 0.8)
+        g.line((d.Cl - 46, CAP * f), (d.Cr + 46, CAP * f), w=bar_w(d))
+        nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, reach=90)
 
 
 @glyph(U_(0x20A8), 0x20A8)
@@ -2777,13 +2841,16 @@ def rupeesign(g, d):
     st = len(g.items)
     s(g, d)
     g.xform(lambda x, y: (430 + (x - 300) * 0.5, y * 0.9), st)
+    keep_clear(g, st, d.sw * 0.25 + 14, 1, 0, step=2)
+    fit_x(g, 50, 560)
 
 
 @glyph(U_(0x20A9), 0x20A9)
 def won(g, d):
     W(g, d)
     for f in (0.36, 0.60):
-        g.line((30 + d.h, CAP * f), (570 - d.h, CAP * f), w=d.sw * 0.8)
+        g.line((30 + d.h, CAP * f), (570 - d.h, CAP * f), w=bar_w(d))
+        nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, reach=90)
 
 
 @glyph(U_(0x20AA), 0x20AA)
@@ -2803,7 +2870,8 @@ def dong(g, d):
 
 @glyph(U_(0x20AD), 0x20AD)
 def kip(g, d):
-    K_(g, d); g.line((d.Cl - 50, d.ccy + 24), (d.Cr - 20, d.ccy + 24), w=d.sw * 0.8)
+    K_(g, d); g.line((d.Cl - 50, d.ccy + 24), (d.Cr - 20, d.ccy + 24), w=bar_w(d))
+    nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, reach=90)
 
 
 @glyph(U_(0x20AE), 0x20AE)
@@ -2816,7 +2884,8 @@ def tugrik(g, d):
 def peso(g, d):
     P(g, d)
     for yy in (d.C - 120, d.C - 250):
-        g.line((d.Cl - 50, yy), (d.Cr + 30, yy), w=d.sw * 0.8)
+        g.line((d.Cl - 50, yy), (d.Cr + 30, yy), w=bar_w(d))
+        nudge_off_holes(g, len(g.items) - 1, 0.3 * d.sw * d.sw, reach=90)
 
 
 @glyph(U_(0x20B2), 0x20B2)
@@ -2930,7 +2999,7 @@ for _nm, _u in [("four", 0x2074), ("five", 0x2075), ("six", 0x2076), ("seven", 0
 def sub_digit(name):
     def fn(g, d):
         sc = 0.56
-        build_into(g, d, name, lambda x, y: (300 + (x - 300) * sc, -132 + y * sc), d.sw * 0.72)
+        build_into(g, d, name, lambda x, y: (300 + (x - 300) * sc, -132 + y * sc), fig_w(d, 0.72))
     return fn
 
 
@@ -2953,9 +3022,13 @@ def numero(g, d):
     st = len(g.items)
     N(g, d)
     g.xform(lambda x, y: (d.Cl - 30 + (x - d.Cl) * 0.66, y), st)
-    w = d.sw * 0.72
+    w = fig_w(d, 0.72)
+    n0 = len(g.items)
     g.ell(470, d.C - 128, 72, 104, w=w)
-    g.line((390, d.C - 316), (550, d.C - 316), w=w)
+    yl = d.C - 316 - 0.6 * max(0, d.sw - 84)
+    g.line((390, yl), (550, yl), w=w)
+    keep_clear(g, n0, d.sw * 0.25 + 14, 1, 0, step=2)
+    fit_x(g, 50, 560)
 
 
 @glyph("estimated", 0x212E)
@@ -3042,7 +3115,8 @@ def tilde_line(g, d, yy):
 
 @glyph("approxequal", 0x2248)
 def approxequal(g, d):
-    tilde_line(g, d, d.MA + 96); tilde_line(g, d, d.MA - 96)
+    o = 96 + 0.7 * max(0, d.sw - 100)
+    tilde_line(g, d, d.MA + o); tilde_line(g, d, d.MA - o)
 
 
 @glyph("notequal", 0x2260)
@@ -3052,12 +3126,16 @@ def notequal(g, d):
 
 @glyph("lessequal", 0x2264)
 def lessequal(g, d):
-    g.line((465, d.MA + 250), (135, d.MA + 80), (465, d.MA - 90)); g.line((135, d.MA - 200), (465, d.MA - 200))
+    gp = max(54, d.sw * 0.5 + 26) - 54
+    g.line((465, d.MA + 250 + gp / 2), (135, d.MA + 80 + gp / 2), (465, d.MA - 90 + gp / 2))
+    g.line((135, d.MA - 200 - gp / 2), (465, d.MA - 200 - gp / 2))
 
 
 @glyph("greaterequal", 0x2265)
 def greaterequal(g, d):
-    g.line((135, d.MA + 250), (465, d.MA + 80), (135, d.MA - 90)); g.line((135, d.MA - 200), (465, d.MA - 200))
+    gp = max(54, d.sw * 0.5 + 26) - 54
+    g.line((135, d.MA + 250 + gp / 2), (465, d.MA + 80 + gp / 2), (135, d.MA - 90 + gp / 2))
+    g.line((135, d.MA - 200 - gp / 2), (465, d.MA - 200 - gp / 2))
 
 
 @glyph(U_(0x24B9), 0x24B9)
@@ -3101,7 +3179,7 @@ for _u, _dir, _size, _white in [(0x25B3, "up", 470, True), (0x25B4, "up", 260, F
         pts = tri_pts(300, IC, _size + 40 * small, _dir)
         if _white:
             # small outlines get a lighter pen so the counter stays open at Bold
-            outline_poly(g, d, pts, d.sw * 0.5 if small else None)
+            outline_poly(g, d, pts, d.sw * 0.5 if small else min(d.sw, 100))
         else:
             g.rpoly(pts, 24)
     register(U_(_u), _u, _fn)
