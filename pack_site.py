@@ -11,6 +11,7 @@
 Run it after sans.py, sans_italic.py, build.py and vf.py.
 """
 import hashlib
+import math
 import os
 import re
 import shutil
@@ -71,6 +72,41 @@ def pack():
     return out
 
 
+def rounded_tri(pts, r, steps=10):
+    """A triangle with circular fillets of radius r, as a polygon."""
+    out = []
+    n = len(pts)
+    for i in range(n):
+        P, A, B = pts[i], pts[i - 1], pts[(i + 1) % n]
+        u = lambda a, b: ((a[0] - b[0]) / math.dist(a, b), (a[1] - b[1]) / math.dist(a, b))
+        u1, u2 = u(A, P), u(B, P)
+        th = math.acos(u1[0] * u2[0] + u1[1] * u2[1])
+        bis = ((u1[0] + u2[0]), (u1[1] + u2[1]))
+        L = math.hypot(*bis)
+        c = (P[0] + bis[0] / L * r / math.sin(th / 2), P[1] + bis[1] / L * r / math.sin(th / 2))
+        t = r / math.tan(th / 2)
+        p1, p2 = (P[0] + u1[0] * t, P[1] + u1[1] * t), (P[0] + u2[0] * t, P[1] + u2[1] * t)
+        a1, a2 = math.atan2(p1[1] - c[1], p1[0] - c[0]), math.atan2(p2[1] - c[1], p2[0] - c[0])
+        da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+        out += [(c[0] + r * math.cos(a1 + da * k / steps), c[1] + r * math.sin(a1 + da * k / steps)) for k in range(steps + 1)]
+    return out
+
+
+def mark(size):
+    """The FFWD mark (two play triangles, orange then white, rounded), RGBA."""
+    S = 4 * size
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    k = S / 60                      # drawn in a 60-unit box: triangles 30 wide, 44 tall
+    r = 3.6 * k
+    th = 2 * math.atan(22 / 30)
+    pb = (r / math.sin(th / 2) - r) / k
+    tri = lambda x0: [(x0 * k, 8 * k), ((x0 + 30) * k, 30 * k), (x0 * k, 52 * k)]
+    dr.polygon(rounded_tri(tri(30), r), fill="#ffffff")
+    dr.polygon(rounded_tri(tri(pb), r), fill="#ff5b3a")
+    return im.resize((size, size), Image.LANCZOS)
+
+
 def og():
     W, H = 1200, 630
     im = Image.new("RGB", (W, H), "#2233ff")
@@ -80,9 +116,12 @@ def og():
     for dx, col in ((-44, "#4d57ff"), (-22, "#ff5b3a"), (0, "#ffffff")):
         dr.text((70 + dx + 44, 60), "FFWD", font=big, fill=col)
     dr.text((70, 440), "Type that keeps up.", font=ttf("FFWDSans-Bold.ttf", 60), fill="#ffffff")
-    dr.text((70, 520), "Sans · Sans Italic · Mono  ·  free, variable 300–700", font=ttf("FFWDSans-Regular.ttf", 32), fill="#a6ecff")
+    dr.text((70, 520), "Sans · Sans Italic · Mono  ·  free, variable 300–900", font=ttf("FFWDSans-Regular.ttf", 32), fill="#a6ecff")
     tc = ttf("FFWDMono-Medium.ttf", 30)
     dr.text((W - 70, 532), "ffwd.oknice.dev", font=tc, fill="#ffffff", anchor="ra")
+    url_w = dr.textlength("ffwd.oknice.dev", font=tc)
+    m = mark(64)
+    im.paste(m, (round(W - 70 - url_w - 14 - 64), 523), m)
     out = os.path.join(SITE, "og.jpg")
     im.save(out, quality=86, optimize=True, progressive=True)
     return out
