@@ -1823,7 +1823,8 @@ def stacked(g, d, kind, cx, case):
         st = len(g.items)
         mark(g, d, k2, cx, case)
         dx, dy = cx + side * 118, 70 * s + 20
-        g.xform(lambda x, y: (dx + (x - cx) * 0.78, y0 + dy + (y - y0) * 0.78), st)
+        k_ = 1.0 if k2 == "hookabove" else 0.78       # a shrunk hook curls shut
+        g.xform(lambda x, y: (dx + (x - cx) * k_, y0 + dy + (y - y0) * k_), st)
         keep_clear(g, st, d.sw * 0.2 + 12, side * 0.5, 0.866, step=2)
         return
     mark(g, d, k1, cx, case)
@@ -2067,7 +2068,7 @@ def Germandbls(g, d):
     xd = d.Cl + 150
     g.line((d.Cl, d.B), (d.Cl, d.C), (d.Cr - 10, d.C), (xd, ym))
     ry = (ym - d.B) / 2 + d.o / 2
-    rx = min(ry * 1.15, d.Cr + 5 - xd)
+    rx = min(ry * 1.15, d.Cr + 5 - xd - 6)      # keep a short flat: a zero-length one breaks the VF
     xb = d.Cr + 5 - rx
     g.pen().M(xd, ym).L(xb, ym).arc(xb, ym - ry, rx, ry, 1, -1).L(d.Cl, ym - 2 * ry)
 
@@ -2951,10 +2952,13 @@ def lari(g, d):
     # matches the Sans: bowl open at the upper right, left stem, two verticals
     rx = (d.Or - d.Ol) / 2
     ry = CAP * 0.25
-    cy = d.B + 100 + ry
-    g.pen().M(d.Ol, CAP * 0.5).L(d.Ol, cy).arc(300, cy, rx, ry, 2, 4.35)
-    for x in (232, 368):
-        g.line((x, d.C), (x, cy - ry * 0.25), w=d.sw * 0.7)
+    # the bowl stays clear of the base bar and the right vertical at every weight: gaps
+    # that closed between masters left slits in the VF
+    cy = d.B + d.sw + max(44, d.sw * 0.4 + 20) + ry
+    g.pen().M(d.Ol, cy + 24 + 0.4 * (d.sw - 56)).L(d.Ol, cy).arc(300, cy, rx, ry, 2, 4.35 - 0.28 * (d.sw - 56) / 70)
+    t = min(1, max(0, (d.sw - 84) / 42))      # lighter, inset verticals at Bold: they ran into the stem
+    for x in (232 + 18 * t, 368 - 18 * t):
+        g.line((x, d.C), (x, cy - ry * 0.25 + 0.6 * (d.sw - 56)), w=d.sw * (0.7 - 0.15 * t))
     g.line((d.Cl - 30, d.B), (d.Cr + 30, d.B))
 
 
@@ -2967,7 +2971,9 @@ def bitcoin(g, d):
 
 @glyph(U_(0xE3F), 0xE3F)
 def baht(g, d):
-    B(g, d); g.line((262, d.C + 84), (262, d.B - 84))
+    # clear of the stem at every weight: a gap that closes between masters leaves a slit in the VF
+    x = max(262, d.Cl + d.sw * 1.3 + 14)
+    B(g, d); g.line((x, d.C + 84), (x, d.B - 84))
 
 
 # --------------------------------------------------------- symbols, maths ---

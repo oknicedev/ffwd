@@ -2005,7 +2005,9 @@ def horn(g, d, x, y):
     """Vietnamese horn: a short curved stroke leaving a letter at (x, y) and
     rising to the right."""
     r = d.gw(74, 0.3)
-    band(g, x, y + r, r, r, -1, 0.70, d.so * 0.86, d.tc * 0.86, d.so * 0.86, d.tc * 0.86)
+    # never thicker than its radius: an inside-out inner edge left slivers in the VF past Bold
+    e_, n_ = min(d.so * 0.86, r - 6), min(d.tc * 0.86, r - 6)
+    band(g, x, y + r, r, r, -1, 0.70, e_, n_, e_, n_)
 
 
 def ink_center(g, n):
@@ -4478,7 +4480,8 @@ def k_italic(g, d):
         k_ = (P[1] - Lc[1] + m * (Lc[0] - P[0])) / (u_[1] - m * u_[0])
         I_ = (Lc[0] + u_[0] * k_, Lc[1] + u_[1] * k_)            # the two meet
     else:
-        X = Z = I_ = (s, p0[1])
+        # a sliver hidden in the stem, same winding: a point would drop out of the VF
+        X, I_, Z = (s - 3, p0[1] + 3), (s, p0[1]), (s - 3, p0[1] - 3)
     poly(g, [X, I_, Z])
     g.anchor = s / 2
 
