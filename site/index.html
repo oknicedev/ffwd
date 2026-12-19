@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ffwd.oknice.dev/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232233ff'/%3E%3Cpath d='M20 28v44l30-22zM50 28v44l30-22z' fill='%23fff'/%3E%3Cpath d='M20 28v44l30-22z' fill='%23ff5b3a'/%3E%3C/svg%3E">
-<meta name="claude:search" content="An animated showcase of the FFWD type family for video streaming: FFWD Sans, FFWD Sans Italic and FFWD Mono. Visitors play with a fast-forward hero, send waves through a field of variable-weight letters, watch subtitles over a night scene, compare tabular and proportional figures, browse typographic posters, inspect every glyph on its metrics and type their own text. Bold cobalt, coral, paper and night colour fields, like a type foundry's launch site.">
+<meta name="claude:search" content="An animated showcase of the FFWD type family for video streaming: FFWD Sans, FFWD Sans Italic and FFWD Mono. Visitors play with a fast-forward hero, send waves through a field of variable-weight letters, watch one letter morph through weights, styles and scripts, watch subtitles over a night scene, compare tabular and proportional figures, browse typographic posters, inspect every glyph on its metrics and type their own text. Bold cobalt, coral, paper and night colour fields, like a type foundry's launch site.">
 <style>
 @font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=b5002f7d) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=692a671d) format("woff2");font-weight:300 900;font-style:italic;font-display:swap}
@@ -129,6 +129,28 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .pair figcaption{font-size:14px;color:var(--mu)}
 .pair figure+figure figcaption{color:var(--acc)}
 @media(max-width:760px){.row{grid-template-columns:1fr}}
+
+/* morph: one glyph keeps changing weight, style and character */
+.morph{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);margin-top:clamp(32px,4vw,56px)}
+@media(max-width:820px){.morph{grid-template-columns:1fr}}
+.mstage{position:relative;height:clamp(320px,44vw,580px);border-radius:16px;overflow:hidden;background:radial-gradient(60% 70% at 50% 55%,#3646ff,#0b1466 72%);isolation:isolate;container-type:size;box-shadow:0 40px 70px -34px #000c}
+.mstage::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff12 1px,transparent 1px) 0 0/100% 12.5cqh,linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0/12.5cqh 100%;z-index:-1}
+.mg{position:absolute;inset:0;display:grid;place-items:center;font-size:58cqh;line-height:1;color:#fff;opacity:0;filter:blur(16px);transform:scale(.88);transition:opacity .45s,filter .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.mg.on{opacity:1;filter:none;transform:none}
+.mstage .mtag{position:absolute;left:16px;bottom:14px;font:500 14px/1 "FFWD Mono",ui-monospace,monospace;opacity:.75}
+.mspec{display:flex;flex-direction:column;gap:22px}
+.mspec dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:baseline}
+.mspec dt{font-size:14px;opacity:.75}
+.mspec dd{margin:0;font-size:clamp(20px,2.2vw,28px);font-weight:600;line-height:1.15}
+.mspec dd small{font:500 15px/1 "FFWD Mono",ui-monospace,monospace;opacity:.8;margin-left:.5em}
+#mwv{font-family:"FFWD Mono",ui-monospace,monospace;font-weight:500}
+.mbar{grid-column:1/-1;height:6px;background:#ffffff33;border-radius:3px;margin-top:-4px}
+.mbar i{display:block;height:100%;width:0;background:var(--cr);border-radius:3px}
+.mtrail{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mtrail li{aspect-ratio:1;border:1px solid #ffffff40;border-radius:10px;display:grid;place-items:center;position:relative;font-size:clamp(28px,3.4vw,46px);line-height:1}
+.mtrail li:empty{border-style:dashed;border-color:#ffffff26}
+.mtrail small{position:absolute;left:7px;bottom:6px;font:500 12px/1 "FFWD Mono",ui-monospace,monospace;font-style:normal;opacity:.75}
+.mctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 
 /* posters */
 .railhead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-top:clamp(32px,4vw,56px)}
@@ -581,6 +603,35 @@ footer .foot-text a{color:var(--fg)}
     <div class="fbar">
       <label for="wbase"><span>Resting weight</span><input type="range" id="wbase" min="300" max="900" value="300" step="1"></label>
       <span class="read" id="wread">wght 300</span>
+    </div>
+  </div>
+</section>
+
+<section class="band blue" id="morph">
+  <div class="in">
+    <div class="head">
+      <div><div class="kicker">Shape-shifter</div><h2>One letter, never the same twice</h2></div>
+      <p>One glyph slides along the weight axis, switches between Sans, Italic and Mono, and turns into the next character: Latin, Greek, Cyrillic or Vietnamese. The same strokes run through the whole family, so every step still looks like FFWD.</p>
+    </div>
+    <div class="morph">
+      <div class="mstage" role="img" aria-label="A large letter that keeps changing its weight, style and character">
+        <span class="mg" id="mga" aria-hidden="true"></span><span class="mg" id="mgb" aria-hidden="true"></span>
+        <span class="mtag" id="mtag" aria-hidden="true"></span>
+      </div>
+      <div class="mspec">
+        <dl>
+          <dt>Typeface</dt><dd id="mfam">FFWD Sans</dd>
+          <dt>Weight</dt><dd><span id="mwv">300</span><small id="mwn">Light</small></dd>
+          <div class="mbar" aria-hidden="true"><i id="mbar"></i></div>
+          <dt>Character</dt><dd><span id="mch">a</span><small id="muni">U+0061</small></dd>
+          <dt>Script</dt><dd id="mscr">Latin</dd>
+        </dl>
+        <ol class="mtrail" id="mtrail" aria-label="The last eight shapes"></ol>
+        <div class="mctl">
+          <button class="pill" id="mplay" aria-pressed="false"><span>Pause</span></button>
+          <button class="pill" id="mnext"><span>Next shape →</span></button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1103,7 +1154,7 @@ const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',
 const pad = (n, l = 2) => String(Math.floor(n)).padStart(l, '0');
 const vis = new Set();
 const visIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id)), {rootMargin: '120px'});
-['top', 'weight', 'subtitles', 'figures', 'glyphs', 'mono'].forEach(i => visIO.observe($(i)));
+['top', 'weight', 'morph', 'subtitles', 'figures', 'glyphs', 'mono'].forEach(i => visIO.observe($(i)));
 const press = (group, btn) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
 
 
@@ -1365,6 +1416,80 @@ function tester() {
 if (matchMedia('(max-width: 640px)').matches) $('tsz').value = 36;   // 96px is a wall of three letters on a phone
 tester();
 
+/* ---------- morph ---------- */
+const MC = [['a', 'Latin'], ['Ж', 'Cyrillic'], ['λ', 'Greek'], ['&', 'Symbol'], ['ẞ', 'Latin'], ['ự', 'Vietnamese'], ['g', 'Latin'], ['Ω', 'Greek'],
+  ['ф', 'Cyrillic'], ['7', 'Figure'], ['ð', 'Latin'], ['ξ', 'Greek'], ['Я', 'Cyrillic'], ['@', 'Symbol'], ['k', 'Latin'], ['ỗ', 'Vietnamese'],
+  ['€', 'Currency'], ['R', 'Latin'], ['ж', 'Cyrillic'], ['ß', 'Latin'], ['?', 'Symbol'], ['þ', 'Latin'], ['Ψ', 'Greek'], ['₴', 'Currency']];
+const MS = [{n: 'FFWD Sans', k: 'Sans', it: false, mono: false, max: 900},
+  {n: 'FFWD Sans Italic', k: 'Ital', it: true, mono: false, max: 900},
+  {n: 'FFWD Mono', k: 'Mono', it: false, mono: true, max: 700}];
+const WN = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']];
+const MDUR = 2.4, MTW = 1.7;
+const mEase = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
+let mCur = $('mga'), mOld = $('mgb'), mi = 0, ms = 0, mw = 300, mw0 = 300, mw1 = 880, mt = 0, mPlay = !reduce;
+const mHist = [];
+function mApply(el, c, st) {
+  el.textContent = c[0];
+  el.style.fontFamily = st.mono ? '"FFWD Mono",ui-monospace,monospace' : '';
+  el.style.fontStyle = st.it ? 'italic' : 'normal';
+}
+function mRead() {
+  const c = MC[mi], st = MS[ms], w = Math.round(mw);
+  const near = WN.reduce((a, b) => Math.abs(b[0] - w) < Math.abs(a[0] - w) ? b : a);
+  $('mfam').textContent = st.n;
+  $('mwv').textContent = w;
+  $('mwn').textContent = (near[0] === w ? '' : '≈ ') + near[1];
+  $('mbar').style.width = ((w - 300) / 6).toFixed(1) + '%';
+  $('mch').textContent = c[0];
+  $('muni').textContent = 'U+' + c[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+  $('mscr').textContent = c[1];
+  $('mtag').textContent = st.k + ' · wght ' + w;
+}
+function mTrail() {
+  const tiles = mHist.map(([c, si, w]) => {
+    const st = MS[si];
+    return `<li style="font-weight:${w};font-style:${st.it ? 'italic' : 'normal'}${st.mono ? ';font-family:\'FFWD Mono\',ui-monospace,monospace' : ''}">${esc(c)}<small>${st.k} ${w}</small></li>`;
+  });
+  while (tiles.length < 8) tiles.push('<li></li>');
+  $('mtrail').innerHTML = tiles.join('');
+}
+function mNext() {
+  mHist.unshift([MC[mi][0], ms, Math.round(mw)]); mHist.length = Math.min(mHist.length, 8); mTrail();
+  mi = (mi + 1) % MC.length;
+  ms = (ms + 1 + Math.floor(Math.random() * 2)) % MS.length;   // always a different style
+  const st = MS[ms];
+  mw0 = Math.min(mw, st.max);
+  mw1 = mw0 < (300 + st.max) / 2 ? st.max - Math.random() * (st.max - 600) : 300 + Math.random() * 140;
+  mt = 0;
+  [mCur, mOld] = [mOld, mCur];
+  mApply(mCur, MC[mi], st);
+  mCur.style.fontWeight = Math.round(mw0);
+  mOld.classList.remove('on'); mCur.classList.add('on');
+  mw = mw0;
+}
+function morph(dt) {
+  if (!mPlay) return;
+  mt += dt;
+  mw = mw0 + (mw1 - mw0) * mEase(Math.min(1, mt / MTW));
+  mCur.style.fontWeight = Math.round(mw);
+  mRead();
+  if (mt >= MDUR) mNext();
+}
+function mSetPlay(on) {
+  mPlay = on;
+  $('mplay').setAttribute('aria-pressed', String(!on));
+  $('mplay').querySelector('span').textContent = on ? 'Pause' : 'Play';
+}
+$('mplay').addEventListener('click', () => mSetPlay(!mPlay));
+$('mnext').addEventListener('click', () => {
+  mNext();
+  if (!mPlay) { mt = MTW; mw = mw1; mCur.style.fontWeight = Math.round(mw); }
+  mRead();
+});
+mApply(mCur, MC[0], MS[0]); mCur.style.fontWeight = 300; mCur.classList.add('on');
+if (reduce) { mw = mw1; mCur.style.fontWeight = Math.round(mw); }
+mSetPlay(!reduce); mTrail(); mRead();
+
 /* ---------- loop ---------- */
 let last = performance.now();
 function frame(t) {
@@ -1372,6 +1497,7 @@ function frame(t) {
   const run = (name, fn) => { try { fn(); } catch (err) { console.error(name, err); } };
   if (vis.has('top') && !reduce) run('hero', () => hero(t, dt));
   if (vis.has('weight')) run('field', () => field(t));
+  if (vis.has('morph')) run('morph', () => morph(dt));
   if (vis.has('subtitles')) run('player', () => player(dt));
   if (vis.has('figures')) run('figs', () => figs(dt));
   if (vis.has('glyphs')) run('glyphs', () => glyphs(dt));
