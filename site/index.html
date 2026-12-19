@@ -1421,10 +1421,13 @@ tester();
    with shapes, holes with holes; a contour with no partner shrinks to a point or grows from one),
    both are resampled to the same number of points, keeping their corners, and the start points are
    lined up so each point travels the least. Then all of it interpolates at once. */
-const MN = 256, MMOVE = 1.5, MHOLD = 0.75;
+const MN = 256, MMOVE = 1.7, MHOLD = 1.2, MSTAG = 0.38;   // seconds moving, seconds resting, share of the move spent sweeping
 const MSN = {sans: 'Sans', italic: 'Ital', mono: 'Mono'};
 const WN = [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']];
-const mEase = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
+const mEase = x => x < 0.5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;   // the readout: no overshoot
+/* each point: a small wind-up, a fast middle and a springy settle just past the target */
+const mBack = (x, c = 1.15) => { const c2 = c * 1.525; return x < 0.5 ? ((2 * x) ** 2 * ((c2 + 1) * 2 * x - c2)) / 2 : ((2 * x - 2) ** 2 * ((c2 + 1) * (x * 2 - 2) + c2) + 2) / 2; };
+const MSWEEP = [p => p[0], p => -p[0], p => p[1], p => -p[1], (p, c) => Math.hypot(p[0] - c[0], p[1] - c[1])];
 let MK = null, mk = 0, mt = MMOVE, mPlay = !reduce, mOnce = false, mCache = new Map();
 const mHist = [];
 function mRings(flat) {
@@ -1479,7 +1482,7 @@ function mPair(X, Y) {
   Y.forEach((y, j) => uy.has(j) || pairs.push([null, y]));
   return pairs;
 }
-function mBuild(ka, kb) {
+function mBuild(ka, kb, idx) {
   const RA = mRings(ka.r), RB = mRings(kb.r);
   const sign = R => Math.sign(R.reduce((m, r) => Math.abs(r.a) > Math.abs(m.a) ? r : m, R[0]).a);
   const sa = sign(RA), sb = sign(RB);
@@ -1487,19 +1490,29 @@ function mBuild(ka, kb) {
   const [oa, ha] = split(RA, sa), [ob, hb] = split(RB, sb);
   const flip = sa !== sb;
   const dot = r => Array.from({length: MN}, () => [r.cx, r.cy]);
-  return [...mPair(oa, ob), ...mPair(ha, hb)].map(([x, y]) => {
+  const pairs = [...mPair(oa, ob), ...mPair(ha, hb)].map(([x, y]) => {
     if (!y) return [mResample(x.p, MN), dot(x)];
     const yb = flip ? {...y, p: [...y.p].reverse()} : y;
     if (!x) return [dot(y), mResample(yb.p, MN)];
     const A = mResample(x.p, MN);
     return [A, mAlign(A, x, mResample(yb.p, MN), y)];
   });
+  // when each point sets off: a sweep across the glyph, in a new direction each move
+  const sw = MSWEEP[idx % MSWEEP.length], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const all = pairs.flatMap(([A, B]) => A.map((a, i) => mid(a, B[i])));
+  const c = [all.reduce((t, q) => t + q[0], 0) / all.length, all.reduce((t, q) => t + q[1], 0) / all.length];
+  const keys = pairs.map(([A, B]) => A.map((a, i) => sw(mid(a, B[i]), c)));
+  const flat = keys.flat(), lo = Math.min(...flat), hi = Math.max(...flat);
+  return pairs.map(([A, B], j) => [A, B, keys[j].map(k => hi > lo ? (k - lo) / (hi - lo) * MSTAG : 0)]);
 }
-function mDraw(pairs, e) {
+function mDraw(pairs, t) {
   let d = '';
-  for (const [A, B] of pairs) {
+  for (const [A, B, D] of pairs) {
     d += 'M';
-    for (let i = 0; i < MN; i++) d += (A[i][0] + (B[i][0] - A[i][0]) * e).toFixed(1) + ' ' + (A[i][1] + (B[i][1] - A[i][1]) * e).toFixed(1) + (i < MN - 1 ? 'L' : 'Z');
+    for (let i = 0; i < MN; i++) {
+      const e = t >= 1 ? 1 : mBack(Math.min(1, Math.max(0, (t - D[i]) / (1 - MSTAG))));
+      d += (A[i][0] + (B[i][0] - A[i][0]) * e).toFixed(1) + ' ' + (A[i][1] + (B[i][1] - A[i][1]) * e).toFixed(1) + (i < MN - 1 ? 'L' : 'Z');
+    }
   }
   $('mpath').setAttribute('d', d);
 }
@@ -1522,9 +1535,9 @@ function mTrail() {
 }
 function mShow() {                    // draw the current moment of transition mk -> mk+1
   const ka = MK[mk], kb = MK[(mk + 1) % MK.length];
-  if (!mCache.has(mk)) mCache.set(mk, mBuild(ka, kb));
-  const e = mEase(Math.min(1, mt / MMOVE));
-  mDraw(mCache.get(mk), e); mRead(ka, kb, e);
+  if (!mCache.has(mk)) mCache.set(mk, mBuild(ka, kb, mk));
+  const t = Math.min(1, mt / MMOVE);
+  mDraw(mCache.get(mk), t); mRead(ka, kb, mEase(t));
 }
 function mLog() {                     // landed on a keyframe: add it to the trail
   mHist.unshift(MK[(mk + 1) % MK.length]); mHist.length = Math.min(mHist.length, 8); mTrail();
