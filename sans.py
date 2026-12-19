@@ -60,12 +60,17 @@ WEIGHTS = [  # style, usWeightClass, stem width, panose weight
     ("Regular", 400, 76, 5),
     ("Medium", 500, 96, 6),
     ("Bold", 700, 122, 8),
+    ("ExtraBold", 800, 146, 9),
+    ("Black", 900, 172, 10),
 ]
+HEAVY_FROM, BLACK_SW = 122, 172   # optical corrections ramp in from Bold to Black
+HEAVY_WIDEN = 0.35                # extra width per unit of stem past Bold
 # variable font: masters and user-weight -> stem-width map
-MASTERS = [("Light", 300, 50), ("Regular", 400, 76), ("Bold", 700, 122)]
+MASTERS = [("Light", 300, 50), ("Regular", 400, 76), ("Bold", 700, 122), ("Black", 900, 172)]
 DEFAULT_SW = 76
-AXIS_MAP = [(300, 50), (400, 76), (500, 96), (700, 122)]
-INSTANCES = [("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)]
+AXIS_MAP = [(300, 50), (400, 76), (500, 96), (700, 122), (800, 146), (900, 172)]
+INSTANCES = [("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700),
+             ("ExtraBold", 800), ("Black", 900)]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUTDIR = os.environ.get("FFWD_OUT", ROOT)
@@ -76,19 +81,23 @@ class D:
 
     def __init__(s, sw):
         s.sw = s.s = sw
+        # past Bold the drawing needs optical help, ramping in to full at Black:
+        # thinner horizontals (more contrast) keep counters open, crotches cut
+        # deeper, m stems lighten and letters widen faster than the stem grows
+        hv = s.hv = min(1.0, max(0.0, (sw - HEAVY_FROM) / (BLACK_SW - HEAVY_FROM)))
         s.so = sw * 1.04                  # vertical sides of curves: optically heavier
-        s.t = sw * 0.86                   # horizontals
-        s.tc = sw * 0.84                  # top / bottom of curves
-        s.td = sw * 0.94                  # diagonals
-        s.cr = sw * 0.20                  # crotch: how much an arch thins inside its stem
-        s.wm = sw * 0.92                  # m stems
+        s.t = sw * (0.86 - 0.10 * hv)     # horizontals
+        s.tc = sw * (0.84 - 0.10 * hv)    # top / bottom of curves
+        s.td = sw * (0.94 - 0.04 * hv)    # diagonals
+        s.cr = sw * (0.20 + 0.10 * hv)    # crotch: how much an arch thins inside its stem
+        s.wm = sw * (0.92 - 0.07 * hv)    # m stems
         s.ary = (XH + OV) * 0.54          # arch radius (n h m u r)
-        s.rd = sw * 0.64 + 8              # dot radius
+        s.rd = sw * (0.64 - 0.06 * hv) + 8   # dot radius
         s.MA = 330                        # math axis
 
     def gw(s, base, k=1.0):
         """A width at Regular that grows k units per unit of extra stem."""
-        return base + k * (s.sw - REF_SW)
+        return base + k * (s.sw - REF_SW + HEAVY_WIDEN * max(0.0, s.sw - HEAVY_FROM))
 
 
 # ------------------------------------------------------------- registry ----
@@ -190,6 +199,22 @@ def rect(g, x0, y0, x1, y1):
     g.fpen().M(x0, y0).L(x0, y1).L(x1, y1).L(x1, y0).Z()
 
 
+# FFWD Sans' signature: every lowercase stem that rises above the x-height
+# (b d h k l t and the letters built on them) ends in a cut that climbs
+# forward, the slope of the edge of a play button. Quiet at text sizes, it
+# leans each word ahead; large, it is the family's mark.
+SHEAR = 0.5         # rise of the cut per unit of stem width
+
+
+def stem(g, d, x0, y0, x1, y1, rev=False):
+    """A rising stem with the signature cut; rev for a stem that will be mirrored."""
+    c = (x1 - x0) * SHEAR
+    if rev:
+        g.fpen().M(x0, y0).L(x0, y1).L(x1, y1 - c).L(x1, y0).Z()
+    else:
+        g.fpen().M(x0, y0).L(x0, y1 - c).L(x1, y1).L(x1, y0).Z()
+
+
 HZ, VT = (1.0, 0.0), (0.0, 1.0)
 
 
@@ -219,7 +244,7 @@ def diag_in(g, xa, ya, xb, yb, t, sa=0, sb=0, ea=0, eb=0):
     off flush with the bar's end (x = xa / xb), so the two overlap instead of
     sharing an edge, which some rasterizers draw as a hairline seam."""
     ca, cb = xa, xb
-    for _ in range(6):
+    for _ in range(30):
         h = hx_of(t, cb - ca, yb - ya)
         ca, cb = xa + sa * h, xb + sb * h
     diag(g, (ca, ya), (cb, yb), t)
@@ -415,7 +440,7 @@ def n(g, d):
 @glyph("h", 0x68, sp="HH")
 def h(g, d):
     W = d.gw(404)
-    rect(g, 0, 0, d.s, ASC)
+    stem(g, d, 0, 0, d.s, ASC)
     cy = arch(g, d, 0, W, XH + OV)
     rect(g, W - d.s, 0, W, cy)
     g.anchor = d.s / 2
@@ -458,9 +483,12 @@ def o(g, d):
     g.anchor = W / 2
 
 
-def b_shape(g, d, top, bot):
+def b_shape(g, d, top, bot, rev=False):
     W = d.gw(456, 1.1)
-    rect(g, 0, bot, d.s, top)
+    if top > XH:
+        stem(g, d, 0, bot, d.s, top, rev)
+    else:
+        rect(g, 0, bot, d.s, top)
     cy, ry, rx = XH / 2, XH / 2 + OV, W / 2
     wthin = d.so - 2 * d.cr
     band(g, rx, cy, rx, ry, 2, 0, d.so, d.tc, wthin, d.tc)
@@ -482,7 +510,7 @@ def p(g, d):
 
 @glyph("d", 0x64, sp="OH")
 def d_(g, d):
-    W = b_shape(g, d, ASC, 0)
+    W = b_shape(g, d, ASC, 0, rev=True)
     mirror(g)
     g.anchor = -W / 2
 
@@ -601,7 +629,7 @@ def l(g, d):
     ry = d.gw(112, 0.3)
     rx = d.gw(104, 0.7)
     cy = ry - OV
-    rect(g, 0, cy, s, ASC)
+    stem(g, d, 0, cy, s, ASC)
     band(g, rx, cy, rx, ry, 2, 3.44, d.tc, d.tc, s, d.tc)
     g.anchor = s / 2
 
@@ -613,7 +641,7 @@ def t(g, d):
     ry = d.gw(112, 0.3)
     rx = d.gw(104, 0.7)
     cy = ry - OV
-    rect(g, ox, cy, ox + s, XH + 168)
+    stem(g, d, ox, cy, ox + s, XH + 168)
     band(g, ox + rx, cy, rx, ry, 2, 3.44, d.tc, d.tc, s, d.tc)
     rect(g, 0, XH - d.t, ox + s + d.gw(132, 0.5), XH)
     g.anchor = ox + s / 2
@@ -636,7 +664,7 @@ def f(g, d):
 def k(g, d):
     s = d.s
     W = d.gw(410, 1.2)
-    rect(g, 0, 0, s, ASC)
+    stem(g, d, 0, 0, s, ASC)
     yj = XH * 0.30
     hx = hx_of(d.td, W - s / 2, XH - yj)
     pa, pb = (W - hx, XH), (s / 2, yj)
@@ -1133,7 +1161,7 @@ def eight(g, d):
 
 # ----------------------------------------------------------- punctuation ---
 def pdot(d):
-    return d.s * 0.62 + 6
+    return d.s * (0.62 - 0.06 * d.hv) + 6     # dots grow slower than stems in the heavy weights
 
 
 def comma_sk(g, d, x, y):
@@ -1184,12 +1212,12 @@ def exclam(g, d):
 def question(g, d):
     W = d.gw(380, 1.0)
     r = pdot(d)
-    ry = CAP * 0.27
+    ry = CAP * (0.27 - 0.012 * d.hv)
     rx = W / 2
     cy = CAP + OV - ry
     xq = W * 0.46
     geo = band_geo(W / 2, cy, rx, ry, d.so, d.tc, d.so, d.so)
-    a = neck(g, geo, 2 * r + d.gw(104, 0.3), xq, -1.0, -0.25)
+    a = neck(g, geo, 2 * r + d.gw(104, 0.3) - 44 * d.hv, xq, -1.0, -0.25)
     band(g, W / 2, cy, rx, ry, 1.84, a, d.so, d.tc, d.so, d.so)
     dot(g, xq, r, r)
 
@@ -1442,7 +1470,7 @@ def asciicircum(g, d):
 def asciitilde(g, d):
     W = d.gw(440, 0.6)
     aa = d.gw(54, 0.3)
-    (g.pen(d.s * 0.92, "butt").M(0, MA - aa * 0.5).C(W * 0.12, MA + aa * 1.3, W * 0.36, MA + aa * 1.3, W / 2, MA)
+    (g.pen(d.s * (0.92 - 0.10 * d.hv), "butt").M(0, MA - aa * 0.5).C(W * 0.12, MA + aa * 1.3, W * 0.36, MA + aa * 1.3, W / 2, MA)
      .C(W * 0.64, MA - aa * 1.3, W * 0.88, MA - aa * 1.3, W, MA + aa * 0.5))
 
 
@@ -1591,7 +1619,8 @@ def currency(g, d):
 @glyph("degree", 0xB0, sp="AA")
 def degree(g, d):
     R = d.gw(96, 0.3)
-    ring(g, R, CAP - R, R, R, d.s * 0.78, d.s * 0.74)
+    w_ = d.s * (0.78 - 0.18 * d.hv)
+    ring(g, R, CAP - R, R, R, w_, w_ * 0.95)
 
 
 @glyph("periodcentered", 0xB7, sp="PP")
@@ -1715,7 +1744,7 @@ def arrowdown(g, d):
 
 # --------------------------------------------------- small and raised forms --
 def small(g, d, name, sc, dx, dy, swf=1.35):
-    d2 = D(d.sw * swf)
+    d2 = D(d.sw * swf * (1 - 0.18 * d.hv))     # small forms stay open in the heavy weights
     sub = M.G(d2)
     REG[name](sub, d2)
     st = len(g.items)
@@ -1812,7 +1841,7 @@ def mu(g, d):
 
 # ------------------------------------------------------------- accents ----
 def acc_t(d):
-    return d.s * 0.86
+    return d.s * (0.86 - 0.12 * d.hv)     # accents lighten past Bold so they don't blot
 
 
 def accent(g, d, kind, cx, case="lower", base=""):
@@ -1832,7 +1861,7 @@ def accent(g, d, kind, cx, case="lower", base=""):
         u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
         diag(g, p0, p1, t * 1.02, HZ, nn)
     elif kind == "hungarumlaut":
-        for dx in (-74, 74):
+        for dx in (-74 - 18 * d.hv, 74 + 18 * d.hv):
             p0, p1 = (cx + dx - 46 * sc, y0), (cx + dx + 58 * sc, y0 + hgt)
             u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
             diag(g, p0, p1, t, HZ, nn)
@@ -1856,7 +1885,7 @@ def accent(g, d, kind, cx, case="lower", base=""):
     elif kind == "tilde":
         aa = 40 * sc
         wt = d.gw(130, 0.4)
-        yy = y0 + 46 * sc
+        yy = y0 + (46 + 16 * d.hv) * sc
         (g.pen(t * 0.92, "butt").M(cx - wt, yy - aa * 0.5).C(cx - wt * 0.75, yy + aa * 1.3, cx - wt * 0.28, yy + aa * 1.3, cx, yy)
          .C(cx + wt * 0.28, yy - aa * 1.3, cx + wt * 0.75, yy - aa * 1.3, cx + wt, yy + aa * 0.5))
     elif kind == "macron":
@@ -2233,7 +2262,7 @@ def Dcroat(g, d):
 
 @glyph("dcroat", 0x111, sp="OT")
 def dcroat(g, d):
-    W = b_shape(g, d, ASC, 0)
+    W = b_shape(g, d, ASC, 0, rev=True)
     mirror(g)
     g.nsp = len(g.items)
     rect(g, -d.s - d.gw(70, 0.3), 606 - d.t * 0.45, d.gw(70, 0.3), 606 + d.t * 0.45)
@@ -2410,14 +2439,14 @@ def Germandbls(g, d):
     rect(g, 0, 0, s, CAP)
     xt = W - d.gw(36, 0.2)
     rect(g, 0, CAP - t, xt, CAP)
-    ym = CAP * 0.56
+    ym = CAP * (0.56 - 0.05 * d.hv)   # heavy: a lower waist keeps the diagonal steep
     ryl = (ym + t / 2 + OV) / 2
     rxl = W * 0.40
     cxl = W - rxl
     band(g, cxl, ryl - OV, rxl, ryl, 1, -1.62, d.so, t, d.so, d.tc)
     xd = W * 0.38
     rect(g, xd, ym - t / 2, cxl, ym + t / 2)
-    diag_in(g, xt, CAP - t, xd, ym + t / 2, d.td, -1, 1, t / 2, t / 2)
+    diag_in(g, xt, CAP - t, xd, ym + t / 2, d.td * (1 - 0.18 * d.hv), -1, 1, t / 2, t / 2)
     g.anchor = W / 2
 
 
@@ -2579,7 +2608,7 @@ def pi_(g, d):
 
 @glyph(U_(0x2113), 0x2113, sp="HC")
 def litre(g, d):
-    w = d.s * 0.9
+    w = d.s * (0.9 - 0.22 * d.hv)
     f = d.gw(300, 0.6) / 300
     X = lambda v: v * f
     yb, yt = -OV + w / 2, ASC - w / 2
@@ -2694,14 +2723,14 @@ def emptyset(g, d):
 
 def tilde_sk(g, d, W, y):
     aa = d.gw(54, 0.3)
-    (g.pen(d.s * 0.92, "butt").M(0, y - aa * 0.5).C(W * 0.12, y + aa * 1.3, W * 0.36, y + aa * 1.3, W / 2, y)
+    (g.pen(d.s * (0.92 - 0.10 * d.hv), "butt").M(0, y - aa * 0.5).C(W * 0.12, y + aa * 1.3, W * 0.36, y + aa * 1.3, W / 2, y)
      .C(W * 0.64, y - aa * 1.3, W * 0.88, y - aa * 1.3, W, y + aa * 0.5))
 
 
 @glyph("approxequal", 0x2248, sp="MM")
 @mth
 def approxequal(g, d):
-    W, gap = mathw(d), d.gw(150, 0.6)
+    W, gap = mathw(d), d.gw(150, 0.6) + 24 * d.hv
     tilde_sk(g, d, W, MA + gap / 2); tilde_sk(g, d, W, MA - gap / 2)
 
 
@@ -3944,12 +3973,19 @@ def case_of(name):
     return "upper" if is_upper(name) else "lower"
 
 
+def sb_at(v, sw):
+    """Sidebearings tighten as the stem grows, more gently past Bold so the
+    heavy weights don't clot."""
+    k = min(sw, HEAVY_FROM) - REF_SW + 0.6 * max(0.0, sw - HEAVY_FROM)
+    return v - k * 0.16 * (v / 60)
+
+
 def sidebearing(name, side, sw):
     kind = SPACE[name][side]
     if kind.isdigit() or kind == "-":
         return 0
     v = SB[case_of(name)][kind][0]
-    return v - (sw - REF_SW) * 0.16 * (v / 60)
+    return sb_at(v, sw)
 
 
 def ink(items):
@@ -3981,7 +4017,7 @@ def make(name, sw):
     box = getattr(g, "box", None) or ink(g.items[:nsp])
     lsb, rsb = sidebearing(name, 0, sw), sidebearing(name, 1, sw)
     if name in FIGSET:
-        lsb, rsb = (v - (sw - REF_SW) * 0.16 * (v / 60) for v in PNUM_SB[name])
+        lsb, rsb = (sb_at(v, sw) for v in PNUM_SB[name])
     tab = getattr(g, "tab", None)
     if tab:
         adv = tab

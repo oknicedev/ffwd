@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FFWD Mono / FFWD Sans — variable font build (wght 300–700).
+FFWD Mono / FFWD Sans — variable font build (wght 300–900).
 
 build.py expands skeletons with Skia and removes overlaps, which is ideal for
 static fonts but gives every weight a different point structure. Here each
@@ -381,7 +381,7 @@ def master_font(style, weight, sw, glyphs, cmap, ymin, ymax, fea_text):
     pan = Panose()
     pan.bFamilyType = 2
     pan.bSerifStyle, pan.bProportion = (15, 9) if B.FIXED_PITCH else (11, 3)
-    pan.bWeight = {300: 3, 400: 5, 700: 8}[weight]
+    pan.bWeight = {300: 3, 400: 5, 700: 8, 800: 9, 900: 10}[weight]
     fb.setupOS2(
         version=4, xAvgCharWidth=xavg, usWeightClass=weight, fsType=0,
         sTypoAscender=B.LINE_ASC, sTypoDescender=B.LINE_DESC, sTypoLineGap=0,
@@ -425,7 +425,8 @@ def build_family(modname):
     doc = DesignSpaceDocument()
     ax = AxisDescriptor()
     ax.tag, ax.name = "wght", "Weight"
-    ax.minimum, ax.default, ax.maximum = 300, 400, 700
+    wmin, wmax = AXIS_MAP[0][0], AXIS_MAP[-1][0]
+    ax.minimum, ax.default, ax.maximum = wmin, 400, wmax
     ax.map = AXIS_MAP
     doc.addAxis(ax)
     for style, weight, sw in MASTERS:
@@ -463,7 +464,7 @@ def build_family(modname):
     ft = TTFont(path)
     ft.flavor = "woff2"
     ft.save(path.replace(".ttf", ".woff2"))
-    print(f"{getattr(B, 'VF_FILE', B.PSNAME)}[wght]: {len(order)} glyphs, wght 300-700, y {ymin}..{ymax}, "
+    print(f"{getattr(B, 'VF_FILE', B.PSNAME)}[wght]: {len(order)} glyphs, wght {wmin}-{wmax}, y {ymin}..{ymax}, "
           f"{os.path.getsize(path)} bytes")
 
 

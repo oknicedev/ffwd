@@ -7,18 +7,23 @@ A type family for video streaming. Version 0.100 (first draft).
 - **FFWD Mono**: a monospace for timecodes, stats overlays, player controls and
   on-screen codes.
 
-Both share a 700-unit cap height, squircle bowls and a 300–700 weight axis, so
-they sit together on one line.
+Both share a 700-unit cap height and squircle bowls, so they sit together on one
+line. FFWD Sans runs from 300 to 900, FFWD Mono from 300 to 700.
+
+FFWD Sans has one signature detail: the tops of the ascender stems (b d h k l t
+and their relatives) are cut on a forward-rising slant, like the leading edge of
+the ▶▶ mark. Only the stem tops are cut; caps, terminals and the italic k keep
+their own shapes.
 
 ## Files
 
 | Path | What |
 | --- | --- |
-| `fonts/variable/FFWDSans[wght].ttf` / `.woff2` | **FFWD Sans variable font**: weight 300–700, named Light / Regular / Medium / Bold |
-| `fonts/variable/FFWDSans-Italic[wght].ttf` / `.woff2` | **FFWD Sans Italic variable font**: same axis, Light Italic / Italic / Medium Italic / Bold Italic |
-| `fonts/variable/FFWDMono[wght].ttf` / `.woff2` | **FFWD Mono variable font**, same axis |
-| `fonts/ttf/FFWD{Sans,Mono}-{Light,Regular,Medium,Bold}.ttf` | Static, autohinted TrueType, for platforms without variable-font support |
-| `fonts/ttf/FFWDSans-Italic.ttf`, `FFWDSans-{Light,Medium,Bold}Italic.ttf` | Static, autohinted italics |
+| `fonts/variable/FFWDSans[wght].ttf` / `.woff2` | **FFWD Sans variable font**: weight 300–900, named Light / Regular / Medium / Bold / ExtraBold / Black |
+| `fonts/variable/FFWDSans-Italic[wght].ttf` / `.woff2` | **FFWD Sans Italic variable font**: same axis, Light Italic to Black Italic |
+| `fonts/variable/FFWDMono[wght].ttf` / `.woff2` | **FFWD Mono variable font**: weight 300–700, Light / Regular / Medium / Bold |
+| `fonts/ttf/FFWD{Sans,Mono}-{Light,Regular,Medium,Bold}.ttf`, `FFWDSans-{ExtraBold,Black}.ttf` | Static, autohinted TrueType, for platforms without variable-font support |
+| `fonts/ttf/FFWDSans-Italic.ttf`, `FFWDSans-{Light,Medium,Bold,ExtraBold,Black}Italic.ttf` | Static, autohinted italics |
 | `fonts/woff2/…` | Static web fonts |
 | `sans.py` | Source of every FFWD Sans glyph, its spacing and kerning, and the static Sans build |
 | `sans_italic.py` | FFWD Sans Italic: loads its own copy of `sans.py` in italic mode, and the static italic build |
@@ -75,6 +80,11 @@ they sit together on one line.
   Tabular figures (`tnum`, or `font-variant-numeric: tabular-nums` in CSS) are the
   same drawings centred on one width (584 at Regular), for running clocks,
   counters and columns, so nothing jitters; `pnum` switches back.
+- **ExtraBold and Black** are not just thicker strokes. Above Bold the horizontals
+  and curves thin relative to the stems, joins are notched deeper, letters and
+  figures widen, sidebearings tighten more slowly, dots and accents grow less than
+  the stems, and small or crowded forms (ª º № ° ≈ ẞ ő Õ and the stacked
+  Vietnamese accents) get their own adjustments so their counters stay open.
 
 ## FFWD Mono
 
@@ -91,9 +101,9 @@ they sit together on one line.
 ## Variable fonts
 
 `vf.py` draws every glyph at each master's stroke with an identical point
-structure, so each point moves linearly with the weight. Masters are Light,
-Regular and Bold; `avar` maps weight 500 to the Medium stroke so instances match
-the static fonts. Overlapping contours are kept (OVERLAP_SIMPLE set), as is normal
+structure, so each point moves linearly with the weight. Sans masters are
+Light, Regular, Bold and Black, Mono masters Light, Regular and Bold; `avar` maps
+the named weights to their strokes so instances match the static fonts. Overlapping contours are kept (OVERLAP_SIMPLE set), as is normal
 for variable fonts. Structural choices are made on the Regular master and replayed
 on the others, and the build warns if a master would have chosen differently.
 FFWD Sans advance widths change with weight, through HVAR.
@@ -123,9 +133,10 @@ FFWD Sans advance widths change with weight, through HVAR.
   Serbian, Macedonian, Bulgarian, Kazakh and more). Greek and Cyrillic letters
   that look like Latin ones share their glyphs; lowercase Cyrillic follows the
   capitals' shapes.
-- **Mono:** Basic Latin, Latin-1 Supplement, Windows-1252 extras, arrows, media
-  controls (U+23E9–23FA, ▶ ◀ ▲ ▼), ● ○ ■ □, ✓ ✕, light and rounded box drawing,
-  and the full block-elements range (U+2580–259F) for progress bars.
+- **Mono:** every character of FFWD Sans, plus media controls (U+23E9–23FA,
+  ▶ ◀ ▲ ▼), ● ○ ■ □, ✓ ✕, light and rounded box drawing, and the full
+  block-elements range (U+2580–259F) for progress bars. Combining accents are
+  zero-width and sit over the preceding cell.
 
 ## Build
 
@@ -147,12 +158,12 @@ CSS for the variable fonts:
 @font-face {
   font-family: "FFWD Sans";
   src: url("FFWDSans[wght].woff2") format("woff2");
-  font-weight: 300 700;
+  font-weight: 300 900;
 }
 @font-face {
   font-family: "FFWD Sans";
   src: url("FFWDSans-Italic[wght].woff2") format("woff2");
-  font-weight: 300 700;
+  font-weight: 300 900;
   font-style: italic;
 }
 @font-face {
@@ -168,8 +179,9 @@ CSS for the variable fonts:
   subtitle pipelines.
 - The variable fonts are unhinted (ttfautohint doesn't support variable fonts); the
   static fonts are autohinted.
-- No italic for FFWD Mono. FFWD Mono has no Latin Extended-A, Greek or Cyrillic beyond
-  cp1252.
+- No italic for FFWD Mono, and Mono stops at 700: with a round pen in a 600-unit
+  cell, heavier strokes close the counters of e, a and the Cyrillic and Greek
+  letters.
 - Licence: none set, and the fonts carry no copyright notice. Decide before
   distributing.
 

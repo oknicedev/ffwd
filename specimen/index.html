@@ -6,9 +6,9 @@
 <title>FFWD</title>
 <meta name="claude:search" content="Type specimen for FFWD, a type family for video streaming: FFWD Sans, with italics, for titles, menus and subtitles, and FFWD Mono for timecodes, codes and stats overlays. It opens on a mock video player set in both, followed by a live type tester with family, weight, size and OpenType feature controls (including tabular figures), design notes for each typeface and the full character sets. Also called a font specimen or typeface showcase.">
 <style>
-@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=6f12d890) format("woff2");font-weight:300 700}
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=580601a2) format("woff2");font-weight:300 700}
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=8d14e1fa) format("woff2");font-weight:300 700;font-style:italic}
+@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=e4c9745f) format("woff2");font-weight:300 700}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=b5002f7d) format("woff2");font-weight:300 900}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=692a671d) format("woff2");font-weight:300 900;font-style:italic}
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f3ef,#111215);--ink:light-dark(#121316,#f1f0ec);
   --muted:light-dark(#5a5c63,#a4a6ae);--line:light-dark(#d9d7cf,#2b2d33);
@@ -107,7 +107,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
     <p>A type family for video streaming. <b>FFWD Sans</b>, with <i>italics</i>, sets titles, menus and subtitles: light, relaxed and easy to read from the sofa. <b>FFWD Mono</b> sets timecodes, codes and stats overlays, where every character must line up.</p>
     <div class="facts">
       <div><b>2</b><span>typefaces</span></div>
-      <div><b>300–700</b><span>one weight axis each</span></div>
+      <div><b>300–900</b><span>one weight axis each</span></div>
       <div><b>735</b><span>glyphs in Sans</span></div>
       <div><b>700</b><span>shared cap height</span></div>
     </div>
@@ -151,7 +151,7 @@ buffer 12.3s · dropped 0</pre>
   <div class="tester" id="tester">
     <div class="controls">
       <label for="tt-fam">Typeface <select id="tt-fam"><option value="sans">FFWD Sans</option><option value="mono">FFWD Mono</option></select></label>
-      <label for="tt-weight">Weight <input type="range" id="tt-weight" min="300" max="700" value="400"> <span class="mono" id="tt-weightv">400</span></label>
+      <label for="tt-weight">Weight <input type="range" id="tt-weight" min="300" max="900" value="400"> <span class="mono" id="tt-weightv">400</span></label>
       <label for="tt-size">Size <input type="range" id="tt-size" min="14" max="120" value="44"> <span class="mono" id="tt-sizev">44</span></label>
       <label><input type="checkbox" id="tt-calt" checked> Timecode contextuals</label>
       <label><input type="checkbox" id="tt-ss01"> Slashed zero</label>
@@ -202,7 +202,7 @@ Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ �
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>One file, every weight</h2>
-  <p class="muted">Each typeface is a variable font with a continuous weight axis from 300 to 700 (FFWD Sans Italic has its own). Light, Regular, Medium and Bold are named stops; any value in between works too, so a focused TV tile can step up a little.</p>
+  <p class="muted">Each typeface is a variable font with a continuous weight axis: 300 to 900 for FFWD Sans and its italic, 300 to 700 for FFWD Mono. Light, Regular, Medium, Bold, ExtraBold and Black are named stops; any value in between works too, so a focused TV tile can step up a little.</p>
   <div class="wt"><span>Light 300</span><div style="font-weight:300">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
   <div class="wt"><span>Regular 400</span><div style="font-weight:400">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
   <div class="wt"><span>Medium 500</span><div style="font-weight:500">Continue watching: <i>Nordlys</i><br><span class="m">Buffering 87% · 00:42:17</span></div></div>
@@ -221,7 +221,7 @@ Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ �
   <div>
     <h2>Use it</h2>
     <ul>
-      <li>Three variable fonts, <code>FFWDSans[wght]</code>, <code>FFWDSans-Italic[wght]</code> and <code>FFWDMono[wght]</code>, as <code>.ttf</code> and <code>.woff2</code> in <code>ffwd/fonts/variable/</code>. Weight axis 300–700 with named Light, Regular, Medium and Bold.</li>
+      <li>Three variable fonts, <code>FFWDSans[wght]</code>, <code>FFWDSans-Italic[wght]</code> and <code>FFWDMono[wght]</code>, as <code>.ttf</code> and <code>.woff2</code> in <code>ffwd/fonts/variable/</code>. Weight axis 300–900 for Sans (Light, Regular, Medium, Bold, ExtraBold, Black) and 300–700 for Mono.</li>
       <li>Static, autohinted TTF and WOFF2 for each named weight, and for each FFWD Sans italic, are in <code>fonts/ttf/</code> and <code>fonts/woff2/</code>, for platforms without variable-font support.</li>
       <li>FFWD Mono: every glyph is 600 units wide at every weight, and the font is flagged as monospaced, so terminals and editors list it.</li>
       <li>Features: <code>calt</code> on by default in both (timecode colon; in Mono also the resolution ×); <code>ss01</code> and <code>zero</code> slashed zero; <code>ss02</code> dotted zero (Mono); <code>kern</code>, <code>mark</code> for combining accents, and <code>tnum</code> tabular figures (Sans; figures are proportional by default).</li>
@@ -234,12 +234,12 @@ Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ �
 <pre id="css">@font-face {
   font-family: "FFWD Sans";
   src: url("FFWDSans[wght].woff2") format("woff2");
-  font-weight: 300 700;
+  font-weight: 300 900;
 }
 @font-face {
   font-family: "FFWD Sans";
   src: url("FFWDSans-Italic[wght].woff2") format("woff2");
-  font-weight: 300 700;
+  font-weight: 300 900;
   font-style: italic;
 }
 @font-face {
@@ -264,7 +264,7 @@ body, .subtitle { font-family: "FFWD Sans", sans-serif; }
   const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const notes = {
     sans: 'Latin, Greek and Cyrillic: all of Latin Extended-A and Google Fonts’ Latin Core, Latin Plus and Vietnamese sets, Greek Core and Cyrillic Core, with combining accents, currency signs, superiors and inferiors, maths, arrows and geometric shapes.',
-    mono: 'Basic Latin, Latin-1 with Windows-1252 extras, arrows, media controls, geometric shapes, box drawing and block elements.'
+    mono: 'Every character of FFWD Sans, Latin, Greek and Cyrillic, plus media controls, box drawing and block elements for progress bars.'
   };
   const showCs = fam => {
     $('cs').innerHTML = [...(fam === 'mono' ? monoChars : sansChars)].map(c => `<div title="U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}">${esc(c)}</div>`).join('');
@@ -290,6 +290,7 @@ body, .subtitle { font-family: "FFWD Sans", sans-serif; }
     $('tt-tnuml').hidden = mono;
     $('tt-itall').hidden = mono;
     ta.style.fontStyle = !mono && $('tt-ital').checked ? 'italic' : 'normal';
+    $('tt-weight').max = mono ? 700 : 900;
     ta.style.fontWeight = $('tt-weight').value;
     $('tt-weightv').textContent = $('tt-weight').value;
     ta.style.fontSize = $('tt-size').value + 'px';

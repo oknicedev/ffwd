@@ -1584,6 +1584,1517 @@ def cross(g, d):
     g.line((130, 520), (470, 180)); g.line((130, 180), (470, 520))
 
 
+# ===================================================== extended coverage ====
+# Every character FFWD Sans has, drawn here as skeletons for the round pen:
+# Latin Extended-A and the Vietnamese, Romanian and Welsh letters, Greek,
+# Cyrillic (Russian, Ukrainian, Belarusian, Serbian, Macedonian, Kazakh ...),
+# the combining marks, currencies, maths, arrows and shapes.
+def also(name, *cps):
+    """More code points for an existing glyph (Greek and Cyrillic letters that
+    are the Latin drawing)."""
+    for i, (n_, us) in enumerate(ORDER):
+        if n_ == name:
+            ORDER[i] = (n_, us + list(cps))
+            return
+    raise KeyError(name)
+
+
+def U_(u):
+    return "uni%04X" % u
+
+
+class Fr:
+    """The frame a letter is drawn in: cap height or x-height."""
+
+    def __init__(s, d, cap):
+        s.cap = cap
+        s.T = d.C if cap else d.X
+        s.B = d.B
+        s.l, s.r = (d.Cl, d.Cr) if cap else (d.l, d.r)
+        s.ol, s.or_ = (d.Ol, d.Or) if cap else (d.rl, d.rr)
+        s.cy = (s.T + s.B) / 2
+        s.ry = (s.T - s.B) / 2 + d.o
+        s.tail = d.B - 165                  # descender of Ц Щ Д Қ ...
+
+
+def pair(cap_name, cap_cps, low_name, low_cps, fn):
+    """Register a cap and a lowercase drawn by one function in two frames."""
+    if cap_name:
+        register(cap_name, cap_cps, lambda g, d: fn(g, d, Fr(d, True)))
+    if low_name:
+        register(low_name, low_cps, lambda g, d: fn(g, d, Fr(d, False)))
+
+
+def bowl_r(g, d, x0, top, bot, xr):
+    """A bowl leaving a stem at x0 along the top line, round on the right
+    (reaching xr), and back along the bottom line."""
+    ry = (top - bot) / 2
+    rx = min(ry * 1.08, xr - x0 - 40)
+    g.pen().M(x0, top).L(xr - rx, top).arc(xr - rx, (top + bot) / 2, rx, ry, 1, -1).L(x0, bot)
+
+
+def xmap(g, st, f):
+    g.xform(f, st)
+
+
+def squash_to(f, d):
+    """Map a cap-height drawing's centre lines onto the frame's."""
+    k = (f.T - d.B) / (d.C - d.B)
+    return lambda x, y: (x, d.B + (y - d.B) * k)
+
+
+def tail_r(g, d, x, y=None):
+    """Descender tail at the right foot of Ц Щ Қ Ң ..."""
+    y = d.B if y is None else y
+    g.line((x, y), (x, d.B - 165))
+
+
+# ----------------------------------------------------------------- marks ---
+def mark(g, d, kind, cx=300, case="lower"):
+    """Accents beyond Latin-1. case: lower, upper (on a capital) or asc (on an
+    ascender); every kind keeps to the cell."""
+    if "+" in kind:
+        return stacked(g, d, kind, cx, case)
+    up = case != "lower"
+    s = 0.62 if up else 1.0
+    y0 = {"lower": XH + 62, "upper": CAP + 56, "asc": ASC + 36}[case] + d.h
+    if kind in ("grave", "acute", "circumflex", "caron", "dieresis", "ring", "tilde", "macron"):
+        st = len(g.items)
+        accent(g, d, kind, cx, cap=up)
+        if case == "asc":
+            g.xform(lambda x, y: (x, y + (ASC + 36) - (CAP + 56)), st)
+    elif kind == "breve":
+        ry = 92 * s + 8
+        g.pen().arc(cx, y0 + ry, 108, ry, 2, 4)
+    elif kind == "dotaccent":
+        g.dot(cx, y0 - d.h + d.rd, d.rd)
+    elif kind == "hungarumlaut":
+        for dx in (-68, 68):
+            g.line((cx + dx - 40, y0), (cx + dx + 50, y0 + 150 * s))
+    elif kind == "hookabove":
+        ry = 36 + 18 * s
+        cyh = y0 + 150 * s - ry
+        g.pen().arc(cx, cyh, 62, ry, 1.72, -0.95).L(cx - 6, y0)
+    elif kind == "commaabove":           # the turned comma over g
+        rc = d.rd * 0.95
+        st = len(g.items)
+        comma_sk(g, d, cx, y0 - d.h, rc)
+        c0 = (cx, y0 - d.h + rc)
+        g.xform(lambda x, y: (c0[0] - (x - c0[0]) * 0.72, c0[1] - (y - c0[1]) * 0.72), st)
+    elif kind == "tonos":
+        g.line((cx - 22, y0), (cx + 40, y0 + 160 * s))
+    elif kind == "dialytikatonos":
+        rr = d.rd
+        g.dot(cx - 128, y0 - d.h + rr, rr); g.dot(cx + 128, y0 - d.h + rr, rr)
+        g.line((cx - 20, y0 - 6), (cx + 30, y0 + 150 * s))
+    elif kind == "cedilla":
+        accent(g, d, "cedilla", cx)
+    elif kind == "ogonek":
+        g.pen().M(cx, d.B + 10).C(cx - 92, -50, cx - 72, -190, cx + 52, -176)
+    elif kind == "commabelow":
+        rc = d.rd
+        st = len(g.items)
+        comma_sk(g, d, cx, -46 - 2 * rc, rc)
+        g.xform(lambda x, y: (cx + (x - cx) * 0.66, -46 + (y + 46) * 0.66), st)
+    elif kind == "dotbelow":
+        g.dot(cx, -58 - d.rd, d.rd)
+    elif kind == "caronalt":             # the apostrophe-like caron after d l t L
+        rc = d.rd
+        top = (CAP if case == "upper" else ASC) + 14
+        st = len(g.items)
+        comma_sk(g, d, cx, top - 2 * rc, rc)
+        g.xform(lambda x, y: (cx + (x - cx) * 0.8, top + (y - top) * 0.8), st)
+    else:
+        raise KeyError(kind)
+
+
+def stacked(g, d, kind, cx, case):
+    """Vietnamese: the second accent above the first, or, beside a circumflex,
+    to its upper right (acute, hook) or upper left (grave), a little smaller."""
+    k1, k2 = kind.split("+")
+    up = case == "upper"
+    s = 0.62 if up else 1.0
+    y0 = (CAP + 56 if up else XH + 62) + d.h
+    if k2 == "dotbelow":
+        mark(g, d, k1, cx, case); mark(g, d, k2, cx, case)
+        return
+    if k1 == "circumflex" and k2 != "tilde":
+        side = -1 if k2 == "grave" else 1
+        st = len(g.items)
+        mark(g, d, k1, cx, case)
+        g.xform(lambda x, y: (cx - side * 42 + (x - cx) * 0.8, y), st)
+        st = len(g.items)
+        mark(g, d, k2, cx, case)
+        dx, dy = cx + side * 118, 70 * s + 20
+        g.xform(lambda x, y: (dx + (x - cx) * 0.78, y0 + dy + (y - y0) * 0.78), st)
+        return
+    mark(g, d, k1, cx, case)
+    st = len(g.items)
+    mark(g, d, k2, cx, case)
+    dy = (140 if k1 == "circumflex" else 110) * s + d.sw * 0.6 + 24
+    g.xform(lambda x, y: (cx + (x - cx) * 0.86, y0 + dy + (y - y0) * 0.86), st)
+
+
+def horn_at(g, d, x, y):
+    """Vietnamese horn: a short stroke leaving the letter at (x, y), rising right."""
+    g.pen().M(x, y).C(x + 52, y + 6, x + 74, y + 40, x + 70, y + 98)
+
+
+# where an accent centres, when not on the cell's middle
+MARK_X = {
+    ("A", "ogonek"): lambda d: d.Cr - 4, ("a", "ogonek"): lambda d: d.r,
+    ("E", "ogonek"): lambda d: d.Cr - 30, ("e", "ogonek"): lambda d: 372,
+    ("I", "ogonek"): lambda d: 372, ("i", "ogonek"): lambda d: 392,
+    ("U", "ogonek"): lambda d: 352, ("u", "ogonek"): lambda d: d.r,
+    ("K", "commabelow"): lambda d: d.Cl, ("k", "commabelow"): lambda d: d.l,
+    ("L", "commabelow"): lambda d: d.Cl + 10, ("l", "commabelow"): lambda d: 340,
+    ("t", "cedilla"): lambda d: 362, ("t", "commabelow"): lambda d: 362,
+    ("r", "commabelow"): lambda d: 290,
+    ("h", None): lambda d: 172, ("l", None): lambda d: 284, ("dotlessi", None): lambda d: 300,
+    ("y", "dotbelow"): lambda d: 410, ("Y", "dotbelow"): lambda d: 300,
+    ("d", "caronalt"): lambda d: d.r + 32, ("l", "caronalt"): lambda d: 408,
+    ("t", "caronalt"): lambda d: 372, ("L", "caronalt"): lambda d: 300,
+    (U_(0x3B9), None): lambda d: 284,
+}
+CAP_BASES = {"AE", "Oslash", "Ohorn", "Uhorn", "Omega", U_(0x418), U_(0x423)}
+ASC_BASES = {"h", "l", "k", "b"}
+
+
+def base_case(base):
+    if base in CAP_BASES or (base[:1].isupper() and not base.startswith("uni")):
+        return "upper"
+    return "asc" if base in ASC_BASES else "lower"
+
+
+def comp(base, kind):
+    def fn(g, d):
+        st = len(g.items)
+        REG[base](g, d)
+        if kind == "caronalt" and base == "d":       # make room for the apostrophe
+            g.xform(lambda x, y: (x - 38, y), st)
+        f = MARK_X.get((base, kind)) or MARK_X.get((base, None))
+        cx = f(d) if f else 300
+        if kind == "caronalt" and base == "d":
+            cx -= 38
+        if kind == "tonoscap":                       # Greek capitals: tonos to the left
+            g.xform(lambda x, y: (150 + (x - 40) * 0.8, y), st)
+            g.line((62, CAP - 130), (108, CAP + 34))
+            return
+        mark(g, d, kind, cx, base_case(base))
+    return fn
+
+
+# ------------------------------------------------- Latin special letters ---
+also("Eth", 0x110)
+
+
+@glyph("dcroat", 0x111)
+def dcroat(g, d):
+    st = len(g.items)
+    d_(g, d)
+    g.xform(lambda x, y: (x - 20, y), st)
+    g.line((d.r - 170, 632), (d.r + 50, 632))
+
+
+@glyph("Hbar", 0x126)
+def Hbar(g, d):
+    H(g, d); g.line((d.Cl - 46, CAP * 0.78), (d.Cr + 46, CAP * 0.78))
+
+
+@glyph("hbar", 0x127, 0x45B)
+def hbar(g, d):
+    h(g, d); g.line((d.l - 62, 632), (d.l + 168, 632))
+
+
+@glyph("Ldot", 0x13F)
+def Ldot(g, d):
+    L_(g, d); g.dot(d.Cr - 70, d.ccy, d.rd)
+
+
+@glyph("ldot", 0x140)
+def ldot(g, d):
+    st = len(g.items)
+    l(g, d)
+    g.xform(lambda x, y: (x - 50, y), st)
+    g.dot(470, XH * 0.62, d.rd)
+
+
+@glyph("Lslash", 0x141)
+def Lslash(g, d):
+    L_(g, d); g.line((d.Cl - 54, CAP * 0.32), (d.Cl + 176, CAP * 0.58))
+
+
+@glyph("lslash", 0x142)
+def lslash(g, d):
+    l(g, d); g.line((170, 300), (400, 478))
+
+
+@glyph("Eng", 0x14A)
+def Eng(g, d):
+    g.line((d.Cl, d.B), (d.Cl, d.C))
+    arch(g, d, d.Cl, d.Cr, bot=d.B + 60, top=d.C + d.o, rfac=0.5)
+    g.pen().M(d.Cr, d.B + 60).L(d.Cr, d.B - 60).arc(d.Cr - 100, d.B - 60, 100, 110, 0, -1).L(d.Cr - 190, d.B - 170)
+
+
+@glyph("eng", 0x14B)
+def eng(g, d):
+    g.line((d.l, d.X), (d.l, d.B))
+    arch(g, d, d.l, d.r, bot=d.B + 40)
+    rj, rjx = 125, 130
+    g.pen().M(d.r, d.B + 40).L(d.r, d.Dn + rj).arc(d.r - rjx, d.Dn + rj, rjx, rj, 0, -1).L(d.r - rjx - 60, d.Dn)
+
+
+@glyph("kgreenlandic", 0x138, 0x43A, 0x3BA)
+def kgreenlandic(g, d):
+    g.line((d.l, d.X), (d.l, d.B))
+    yk = d.B + (d.X - d.B) * 0.40
+    g.line((d.r, d.X), (d.l, yk))
+    f = 0.44
+    g.line((d.l + f * (d.r - d.l), yk + f * (d.X - yk)), (d.r + 8, d.B))
+
+
+@glyph("IJ", 0x132)
+def IJ(g, d):
+    g.line((d.Cl - 10, d.C), (d.Cl - 10, d.B))
+    rx = (d.Cr - 250) / 2
+    ry = (d.C - d.B) * 0.30
+    cy = d.B - d.o + ry
+    g.pen().M(d.Cr, d.C).L(d.Cr, cy).arc(d.Cr - rx, cy, rx, ry, 0, -1.8)
+
+
+@glyph("ij", 0x133)
+def ij(g, d):
+    g.line((165, d.X), (165, d.B)); g.dot(165, d.idot, d.rd)
+    rj, rjx = 115, 105
+    g.pen().M(430, d.X).L(430, d.Dn + rj).arc(430 - rjx, d.Dn + rj, rjx, rj, 0, -1).L(250, d.Dn)
+    g.dot(430, d.idot, d.rd)
+
+
+@glyph("napostrophe", 0x149)
+def napostrophe(g, d):
+    st = len(g.items)
+    n(g, d)
+    g.xform(lambda x, y: (232 + (x - d.l) * 0.78, y), st)
+    st = len(g.items)
+    comma_sk(g, d, 120, ASC - 2 * d.rd)
+    g.xform(lambda x, y: (120 + (x - 120) * 0.85, ASC + (y - ASC) * 0.85), st)
+
+
+@glyph("longs", 0x17F)
+def longs(g, d):
+    fs, rf = 262, 125
+    g.pen().M(fs, d.B).L(fs, d.A - rf).arc(fs + rf, d.A - rf, rf, rf, 2, 1).L(d.r + 20, d.A)
+
+
+@glyph("Tbar", 0x166)
+def Tbar(g, d):
+    T(g, d); g.line((170, CAP * 0.48), (430, CAP * 0.48))
+
+
+@glyph("tbar", 0x167)
+def tbar(g, d):
+    t(g, d); g.line((150, 282), (350, 282))
+
+
+@glyph(uname(0x18F), 0x18F, 0x4D8)
+def Schwa(g, d):
+    rx = (d.Or - d.Ol) / 2
+    st = len(g.items)
+    g.pen().M(d.Ol, d.ccy).L(d.Or, d.ccy).arc(300, d.ccy, rx, d.cry, 0, 3.6)
+    g.xform(lambda x, y: (600 - x, 2 * d.ccy - y), st)
+
+
+@glyph(uname(0x259), 0x259, 0x4D9)
+def schwa(g, d):
+    st = len(g.items)
+    e(g, d)
+    g.xform(lambda x, y: (600 - x, 2 * d.cy - y), st)
+
+
+@glyph("Ohorn", 0x1A0)
+def Ohorn(g, d):
+    st = len(g.items)
+    O(g, d)
+    g.xform(lambda x, y: (d.Ol + (x - d.Ol) * 0.88, y), st)
+    rx = (d.Or - d.Ol) / 2 * 0.88
+    p = pt(d.Ol + rx, d.ccy, rx, d.cry, 0.42)
+    horn_at(g, d, p[0] - 8, p[1])
+
+
+@glyph("ohorn", 0x1A1)
+def ohorn(g, d):
+    st = len(g.items)
+    o(g, d)
+    g.xform(lambda x, y: (d.rl + (x - d.rl) * 0.88, y), st)
+    rx = (d.rr - d.rl) / 2 * 0.88
+    p = pt(d.rl + rx, d.cy, rx, d.ry, 0.42)
+    horn_at(g, d, p[0] - 8, p[1])
+
+
+@glyph("Uhorn", 0x1AF)
+def Uhorn(g, d):
+    st = len(g.items)
+    U(g, d)
+    g.xform(lambda x, y: (d.Cl + (x - d.Cl) * 0.92, y), st)
+    horn_at(g, d, d.Cl + (d.Cr - d.Cl) * 0.92, d.C - 60)
+
+
+@glyph("uhorn", 0x1B0)
+def uhorn(g, d):
+    st = len(g.items)
+    u(g, d)
+    g.xform(lambda x, y: (d.l + (x - d.l) * 0.92, y), st)
+    horn_at(g, d, d.l + (d.r - d.l) * 0.92, d.X - 50)
+
+
+@glyph(uname(0x1E9E), 0x1E9E)
+def Germandbls(g, d):
+    ym = d.B + (d.C - d.B) * 0.56
+    xd = d.Cl + 150
+    g.line((d.Cl, d.B), (d.Cl, d.C), (d.Cr - 10, d.C), (xd, ym))
+    ry = (ym - d.B) / 2 + d.o / 2
+    rx = min(ry * 1.15, d.Cr + 5 - xd)
+    xb = d.Cr + 5 - rx
+    g.pen().M(xd, ym).L(xb, ym).arc(xb, ym - ry, rx, ry, 1, -1).L(d.Cl, ym - 2 * ry)
+
+
+# ---------------------------------------------------------------- Greek ---
+@glyph("Delta", 0x394, 0x2206)
+def Delta(g, d):
+    g.pen().M(d.Ol, d.B).L(300, d.C).L(d.Or, d.B).Z()
+
+
+@glyph(U_(0x398), 0x398)
+def Theta(g, d):
+    O(g, d); g.line((d.Cl + 70, d.ccy), (d.Cr - 70, d.ccy))
+
+
+@glyph(U_(0x39B), 0x39B)
+def Lambda(g, d):
+    g.line((d.Ol - 4, d.B), (300, d.C), (d.Or + 4, d.B))
+
+
+@glyph(U_(0x39E), 0x39E)
+def Xi(g, d):
+    g.line((d.Cl, d.C), (d.Cr, d.C)); g.line((d.Cl + 50, d.ccy), (d.Cr - 50, d.ccy))
+    g.line((d.Cl, d.B), (d.Cr, d.B))
+
+
+@glyph(U_(0x3A3), 0x3A3)
+def Sigma(g, d):
+    g.line((d.Cr, d.C), (d.Cl, d.C), (285, d.ccy), (d.Cl, d.B), (d.Cr, d.B))
+
+
+@glyph(U_(0x3A8), 0x3A8)
+def Psi(g, d):
+    ry = (d.C - d.B) * 0.32
+    cy = d.B + (d.C - d.B) * 0.30 + ry
+    g.pen().M(d.Ol, d.C).L(d.Ol, cy).arc(300, cy, (d.Or - d.Ol) / 2, ry, 2, 4).L(d.Or, d.C)
+    g.line((300, d.C), (300, d.B))
+
+
+@glyph("Omega", 0x3A9, 0x2126)
+def Omega(g, d):
+    rx = (d.Or - d.Ol) / 2
+    cy = d.ccy + 36
+    ry = d.C + d.o - cy
+    p0, p1 = pt(300, cy, rx, ry, 2.7), pt(300, cy, rx, ry, -0.7)
+    g.pen().M(d.Cl - 30, d.B).L(p0[0] + 30, d.B).L(*p0).arc(300, cy, rx, ry, 2.7, -0.7).L(p1[0] - 30, d.B).L(d.Cr + 30, d.B)
+
+
+@glyph(U_(0x3B1), 0x3B1)
+def alpha(g, d):
+    bowl_o(g, d, d.rl, d.r - 6)
+    g.pen().M(d.r, d.X + 10).L(d.r, d.B + 80).C(d.r, d.B + 16, d.r + 20, d.B, d.r + 56, d.B)
+
+
+@glyph(U_(0x3B2), 0x3B2)
+def beta(g, d):
+    ym = 470
+    rxu = (d.r - 30 - d.l) / 2
+    cyu, ryu = (d.A + ym) / 2, (d.A - ym) / 2
+    g.pen().M(d.l, d.Dn).L(d.l, cyu).arc(d.l + rxu, cyu, rxu, ryu, 2, -1).L(d.l + 60, ym)
+    ryl = (ym - d.B) / 2 + d.o / 2
+    rxl = min(ryl * 1.15, d.rr - d.l - 60)
+    xl = d.rr - rxl
+    g.pen().M(d.l + 60, ym).L(xl, ym).arc(xl, ym - ryl, rxl, ryl, 1, -1).L(d.l + 20, d.B)
+
+
+@glyph(U_(0x3B3), 0x3B3)
+def gamma(g, d):
+    g.line((d.rl - 6, d.X), (300, d.B + 30), (d.rr + 6, d.X)); g.line((300, d.B + 30), (300, d.Dn))
+
+
+@glyph(U_(0x3B4), 0x3B4)
+def delta(g, d):
+    bowl_o(g, d)
+    g.pen().M(262, d.X + d.o - 4).C(150, d.X + 90, 168, d.A, 300, d.A).L(d.rr - 30, d.A)
+
+
+@glyph(U_(0x3B5), 0x3B5)
+def epsilon(g, d):
+    ym = d.B + (d.X - d.B) * 0.55
+    rx = (d.rr - d.rl) / 2
+    ryu = (d.X + d.o - ym) / 2
+    g.pen().arc(310, ym + ryu, rx - 22, ryu, 0.42, 3).L(360, ym)
+    ryl = (ym - (d.B - d.o)) / 2
+    g.pen().M(360, ym).L(300, ym).arc(300, ym - ryl, rx, ryl, 1, 3.6)
+
+
+@glyph(U_(0x3B6), 0x3B6)
+def zeta(g, d):
+    g.line((d.rl + 40, d.A), (d.rr, d.A))
+    g.pen().M(d.rr, d.A).C(d.rl - 10, d.X + 40, d.rl - 40, d.B + 40, 300, d.B + 6).C(d.rr + 10, d.B - 26, d.rr, d.Dn + 50, 370, d.Dn)
+
+
+@glyph(U_(0x3B7), 0x3B7)
+def eta(g, d):
+    g.line((d.l, d.X), (d.l, d.B)); arch(g, d, d.l, d.r, bot=d.Dn)
+
+
+@glyph(U_(0x3B8), 0x3B8)
+def theta(g, d):
+    mid = (d.A + d.B) / 2
+    g.ell(300, mid, (d.rr - d.rl) / 2 - 10, (d.A - d.B) / 2 + d.o)
+    g.line((d.rl + 6, mid), (d.rr - 6, mid))
+
+
+@glyph(U_(0x3B9), 0x3B9)
+def iota(g, d):
+    sx, rl = 270, 112
+    g.pen().M(sx, d.X).L(sx, d.B + rl).arc(sx + rl, d.B + rl, rl, rl, 2, 3).L(d.r + 10, d.B)
+
+
+@glyph(U_(0x3BB), 0x3BB)
+def lambda_(g, d):
+    p0, p1 = (d.l - 20, d.A), (d.r + 20, d.B)
+    g.line(p0, p1)
+    m = (p0[0] + (p1[0] - p0[0]) * 0.52, p0[1] + (p1[1] - p0[1]) * 0.52)
+    g.line(m, (d.l - 16, d.B))
+
+
+@glyph(U_(0x3BE), 0x3BE)
+def xi(g, d):
+    g.line((d.rl + 40, d.A), (d.rr, d.A))
+    ym = d.B + (d.A - d.B) * 0.52
+    ryu = (d.A - 40 - ym) / 2
+    ryl = (ym - d.B) / 2
+    rxl = (d.rr - d.rl) / 2
+    g.pen().arc(320, ym + ryu, 118, ryu, 1, 3).L(345, ym)
+    (g.pen().M(345, ym).L(300, ym).arc(300, ym - ryl, rxl, ryl, 1, 3)
+     .C(d.rr + 10, d.B - d.o - 30, d.rr, d.Dn + 50, 370, d.Dn))
+
+
+@glyph("pi", 0x3C0)
+def pi(g, d):
+    g.line((d.l - 44, d.X), (d.r + 44, d.X))
+    g.line((200, d.X), (200, d.B)); g.line((410, d.X), (410, d.B))
+
+
+@glyph(U_(0x3C1), 0x3C1)
+def rho(g, d):
+    bowl_o(g, d, d.l, d.rr); g.line((d.l, d.cy), (d.l, d.Dn))
+
+
+@glyph(U_(0x3C2), 0x3C2)
+def finalsigma(g, d):
+    rx = (d.rr - d.rl) / 2
+    g.pen().arc(300, d.cy, rx, d.ry, 0.40, 3).C(d.rr + 10, d.B - d.o - 20, d.rr, d.Dn + 50, 380, d.Dn)
+
+
+@glyph(U_(0x3C3), 0x3C3)
+def sigma(g, d):
+    bowl_o(g, d, d.rl, d.rr - 34); g.line((290, d.X + d.o - 2), (d.rr + 30, d.X + d.o - 2))
+
+
+@glyph(U_(0x3C4), 0x3C4)
+def tau(g, d):
+    g.line((d.l - 30, d.X), (d.r + 20, d.X))
+    g.pen().M(296, d.X).L(296, d.B + 110).arc(406, d.B + 110, 110, 110, 2, 3).L(d.r + 20, d.B)
+
+
+def upsilon_sk(g, d, x0, x1):
+    bot = d.B - d.o
+    rx = (x1 - x0) / 2
+    ry = (d.X - bot) * 0.56
+    cy = bot + ry
+    g.pen().M(x0, d.X).L(x0, cy).arc((x0 + x1) / 2, cy, rx, ry, 2, 4).L(x1, d.X)
+
+
+@glyph(U_(0x3C5), 0x3C5)
+def upsilon(g, d):
+    upsilon_sk(g, d, d.l, d.r)
+
+
+@glyph(U_(0x3C6), 0x3C6)
+def phi(g, d):
+    g.ell(300, d.cy, (d.rr - d.rl) / 2 + 12, d.ry); g.line((300, d.X + 130), (300, d.Dn))
+
+
+@glyph(U_(0x3C7), 0x3C7)
+def chi(g, d):
+    g.line((d.l - 10, d.X), (d.r + 10, d.Dn)); g.line((d.r + 10, d.X), (d.l - 10, d.Dn))
+
+
+@glyph(U_(0x3C8), 0x3C8)
+def psi(g, d):
+    upsilon_sk(g, d, d.rl - 10, d.rr + 10); g.line((300, d.A), (300, d.Dn))
+
+
+@glyph(U_(0x3C9), 0x3C9)
+def omega(g, d):
+    w = d.wm
+    hb = w / 2
+    X = XH - hb
+    x0, x1 = 64 + hb, 536 - hb
+    rx = (300 - x0) / 2
+    ry = (X - hb) * 0.62
+    cy = hb - d.o + ry
+    g.pen(w).M(x0, X).L(x0, cy).arc(x0 + rx, cy, rx, ry, 2, 4).L(300, X * 0.56)
+    g.pen(w).M(x1, X).L(x1, cy).arc(x1 - rx, cy, rx, ry, 4, 2).L(300, X * 0.56)
+
+
+@glyph(U_(0x3CF), 0x3CF)
+def Kai(g, d):
+    K_(g, d); g.line((d.Cr + 8, d.B), (d.Cr - 40, d.B - 165))
+
+
+@glyph(U_(0x3D7), 0x3D7)
+def kai(g, d):
+    kgreenlandic(g, d); g.line((d.r + 8, d.B), (d.r - 40, d.B - 165))
+
+
+@glyph(U_(0x374), 0x374, 0x2B9)
+def numeralsign(g, d):
+    g.line((334, d.C + 14), (282, d.C - 156))
+
+
+@glyph(U_(0x375), 0x375)
+def lownumeralsign(g, d):
+    g.line((334, -12), (282, -182))
+
+
+also("A", 0x410, 0x391)
+also("B", 0x412, 0x392)
+also("E", 0x415, 0x395)
+also("K", 0x41A, 0x39A)
+also("M", 0x41C, 0x39C)
+also("H", 0x41D, 0x397)
+also("O", 0x41E, 0x39F)
+also("P", 0x420, 0x3A1)
+also("C", 0x421)
+also("T", 0x422, 0x3A4)
+also("X", 0x425, 0x3A7)
+also("Z", 0x396)
+also("I", 0x406, 0x399)
+also("J", 0x408)
+also("N", 0x39D)
+also("Y", 0x4AE, 0x3A5)
+also("a", 0x430)
+also("e", 0x435)
+also("o", 0x43E, 0x3BF)
+also("p", 0x440)
+also("c", 0x441)
+also("y", 0x443)
+also("x", 0x445)
+also("i", 0x456)
+also("j", 0x458)
+also("h", 0x4BB)
+also("v", 0x3BD)
+also("mu", 0x3BC)
+also("semicolon", 0x37E)
+also("periodcentered", 0x387)
+also("quoteleft", 0x2BB)
+also("quoteright", 0x2BC)
+also("macron", 0x2C9)
+also(uname(0xCB), 0x401)
+also(uname(0xCF), 0x407, 0x3AA)
+also(uname(0x178), 0x3AB)
+also(uname(0xEB), 0x451)
+also(uname(0xEF), 0x457)
+
+
+# ------------------------------------------------------------- Cyrillic ---
+@glyph(U_(0x411), 0x411)
+def Be(g, d):
+    ym = d.B + (d.C - d.B) * 0.56
+    g.line((d.Cr - 6, d.C), (d.Cl, d.C), (d.Cl, d.B))
+    bowl_r(g, d, d.Cl, ym, d.B, d.Cr + 6)
+
+
+@glyph(U_(0x431), 0x431)
+def be(g, d):
+    bowl_o(g, d)
+    g.pen().M(d.rl, d.cy).L(d.rl, d.X - 20).C(d.rl, d.A - 70, 320, d.A - 28, d.rr + 10, d.A)
+
+
+@glyph(U_(0x432), 0x432)
+def ve(g, d):
+    ym = d.B + (d.X - d.B) * 0.54
+    g.line((d.l, d.X), (d.l, d.B))
+    bowl_r(g, d, d.l, d.X, ym, d.r - 24); bowl_r(g, d, d.l, ym, d.B, d.r + 8)
+
+
+def ghe(g, d, f):
+    g.line((f.r + 4, f.T), (f.l, f.T), (f.l, f.B))
+
+
+pair(U_(0x413), [0x413, 0x393], U_(0x433), [0x433], ghe)
+
+
+def gheup(g, d, f):
+    g.line((f.r + 4, f.T + (150 if f.cap else 130)), (f.r + 4, f.T), (f.l, f.T), (f.l, f.B))
+
+
+pair(U_(0x490), [0x490], U_(0x491), [0x491], gheup)
+
+
+def ghestroke(g, d, f):
+    ghe(g, d, f); g.line((f.l - 56, f.cy), (f.l + 176, f.cy))
+
+
+pair(U_(0x492), [0x492], U_(0x493), [0x493], ghestroke)
+
+
+def de(g, d, f):
+    g.line((f.l - 44, f.tail), (f.l - 44, f.B), (f.r + 44, f.B), (f.r + 44, f.tail))
+    g.line((f.l + 20, f.B), (f.l + 104, f.T), (f.r - 24, f.T), (f.r - 24, f.B))
+
+
+pair(U_(0x414), [0x414], U_(0x434), [0x434], de)
+
+
+def zhe(g, d, f):
+    ym = f.cy
+    g.line((300, f.T), (300, f.B))
+    g.line((f.or_ + 6, f.T), (312, ym), (f.or_ + 12, f.B))
+    g.line((f.ol - 6, f.T), (288, ym), (f.ol - 12, f.B))
+
+
+pair(U_(0x416), [0x416], U_(0x436), [0x436], zhe)
+
+
+def zhetail(g, d, f):
+    zhe(g, d, f); tail_r(g, d, f.or_ + 12)
+
+
+pair(U_(0x496), [0x496], U_(0x497), [0x497], zhetail)
+
+
+def ze(g, d, f):
+    st = len(g.items)
+    three(g, d)
+    g.xform(squash_to(f, d), st)
+
+
+pair(U_(0x417), [0x417], U_(0x437), [0x437], ze)
+
+
+def ii(g, d, f):
+    g.line((f.l, f.T), (f.l, f.B), (f.r, f.T), (f.r, f.B))
+
+
+pair(U_(0x418), [0x418], U_(0x438), [0x438], ii)
+
+
+def el(g, d, f):
+    g.line((f.l - 24, f.B), (f.l + 96, f.T), (f.r, f.T), (f.r, f.B))
+
+
+pair(U_(0x41B), [0x41B], U_(0x43B), [0x43B], el)
+
+
+def pe(g, d, f):
+    g.line((f.l, f.B), (f.l, f.T), (f.r, f.T), (f.r, f.B))
+
+
+pair(U_(0x41F), [0x41F, 0x3A0], U_(0x43F), [0x43F], pe)
+
+
+@glyph(U_(0x423), 0x423)
+def Ucyr(g, d):
+    p0, p1 = (d.Or + 4, d.C), (d.Cl + 50, d.B)
+    g.line(p0, p1)
+    t = 0.60
+    g.line((d.Ol - 4, d.C), (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t))
+
+
+@glyph(U_(0x424), 0x424, 0x3A6)
+def Ef(g, d):
+    g.ell(300, d.ccy, (d.Or - d.Ol) / 2, 168); g.line((300, d.C), (300, d.B))
+
+
+@glyph(U_(0x444), 0x444)
+def ef(g, d):
+    g.ell(300, d.cy, (d.rr - d.rl) / 2 + 16, d.ry); g.line((300, d.A), (300, d.Dn))
+
+
+def tse(g, d, f):
+    g.line((f.l, f.T), (f.l, f.B), (f.r + 44, f.B), (f.r + 44, f.tail))
+    g.line((f.r - 22, f.T), (f.r - 22, f.B))
+
+
+pair(U_(0x426), [0x426], U_(0x446), [0x446], tse)
+
+
+def che(g, d, f):
+    ry = (f.T - f.B) * 0.20
+    cy = f.B + (f.T - f.B) * 0.40 + ry
+    g.pen().M(f.l, f.T).L(f.l, cy).arc(f.l + 90, cy, 90, ry, 2, 3).L(f.r, cy - ry)
+    g.line((f.r, f.T), (f.r, f.B))
+
+
+pair(U_(0x427), [0x427], U_(0x447), [0x447], che)
+
+
+def chetail(g, d, f):
+    che(g, d, f); tail_r(g, d, f.r)
+
+
+pair(U_(0x4B6), [0x4B6], U_(0x4B7), [0x4B7], chetail)
+
+
+def sha(g, d, f, tail=False):
+    w = d.wm
+    hb = w / 2
+    T_ = f.T + d.h - hb
+    x0, x2 = (54 + hb, 492 - hb) if tail else (64 + hb, 536 - hb)
+    x1 = (x0 + x2) / 2
+    if tail:
+        g.line((x0, T_), (x0, hb), (556 - hb, hb), (556 - hb, f.tail), w=w)
+    else:
+        g.line((x0, T_), (x0, hb), (x2, hb), w=w)
+    g.line((x2, T_), (x2, hb), w=w); g.line((x1, T_), (x1, hb), w=w)
+
+
+pair(U_(0x428), [0x428], U_(0x448), [0x448], sha)
+pair(U_(0x429), [0x429], U_(0x449), [0x449], lambda g, d, f: sha(g, d, f, True))
+
+
+def soft(g, d, f, x0=None, xr=None):
+    x0 = f.l + 14 if x0 is None else x0
+    xr = f.r + 8 if xr is None else xr
+    ym = f.B + (f.T - f.B) * (0.56 if f.cap else 0.60)
+    g.line((x0, f.T), (x0, f.B)); bowl_r(g, d, x0, ym, f.B, xr)
+
+
+pair(U_(0x42C), [0x42C], U_(0x44C), [0x44C], soft)
+
+
+def hard(g, d, f):
+    x0 = f.l + 66
+    g.line((f.l - 54, f.T), (x0, f.T)); soft(g, d, f, x0, f.r + 34)
+
+
+pair(U_(0x42A), [0x42A], U_(0x44A), [0x44A], hard)
+
+
+def yeru(g, d, f):
+    w = d.wm
+    soft(g, d, f, 58 + w / 2, 382)
+    g.line((548 - w / 2, f.T), (548 - w / 2, f.B))
+
+
+pair(U_(0x42B), [0x42B], U_(0x44B), [0x44B], yeru)
+
+
+def ereversed(g, d, f):
+    rx = (f.or_ - f.ol) / 2
+    st = len(g.items)
+    g.pen().arc(300, f.cy, rx, f.ry, 0.40, 3.60)
+    g.xform(lambda x, y: (600 - x, y), st)
+    g.line((300 - rx * 0.30, f.cy), (f.or_, f.cy))
+
+
+pair(U_(0x42D), [0x42D], U_(0x44D), [0x44D], ereversed)
+
+
+def ie_ukr(g, d, f):
+    rx = (f.or_ - f.ol) / 2
+    g.pen().arc(300, f.cy, rx, f.ry, 0.40, 3.60)
+    g.line((f.ol, f.cy), (300 + rx * 0.30, f.cy))
+
+
+pair(U_(0x404), [0x404], U_(0x454), [0x454], ie_ukr)
+
+
+def thin_frame(d, f, w):
+    """Top and bottom centre lines for a stroke of width w (three-part letters
+    use the lighter m stroke), and the bowl's centre and radius between them."""
+    top, bot = f.T + d.h - w / 2, w / 2
+    return top, bot, (top + bot) / 2, (top - bot) / 2 + d.o
+
+
+def yu(g, d, f):
+    w = d.wm
+    top, bot, cy, ry = thin_frame(d, f, w)
+    x0 = 56 + w / 2
+    g.line((x0, top), (x0, bot), w=w); g.line((x0, cy), (236, cy), w=w)
+    g.ell(392, cy, 544 - w / 2 - 392, ry, w=w)
+
+
+pair(U_(0x42E), [0x42E], U_(0x44E), [0x44E], yu)
+
+
+def ya(g, d, f):
+    st = len(g.items)
+    R(g, d)
+    g.xform(lambda x, y: (600 - x, d.B + (y - d.B) * (f.T - d.B) / (d.C - d.B)), st)
+
+
+pair(U_(0x42F), [0x42F], U_(0x44F), [0x44F], ya)
+
+
+def dje_arch(g, d, f, x0, hook):
+    top = f.B + (f.T - f.B) * 0.66
+    rx = (f.r - x0) / 2
+    ry = (top - f.B) * 0.5
+    cy = top - ry
+    p = g.pen().arc(x0 + rx, cy, rx, ry, 2, 0)
+    if hook:
+        p.L(f.r, d.B - 40).arc(f.r - 100, d.B - 40, 100, 120, 0, -1).L(f.r - 160, d.B - 160)
+    else:
+        p.L(f.r, f.B)
+
+
+@glyph(U_(0x402), 0x402)
+def Dje(g, d):
+    x0 = 200
+    g.line((d.Cl - 40, d.C), (400, d.C)); g.line((x0, d.C), (x0, d.B))
+    dje_arch(g, d, Fr(d, True), x0, True)
+
+
+@glyph(U_(0x40B), 0x40B)
+def Tshe(g, d):
+    x0 = 200
+    g.line((d.Cl - 40, d.C), (400, d.C)); g.line((x0, d.C), (x0, d.B))
+    dje_arch(g, d, Fr(d, True), x0, False)
+
+
+@glyph(U_(0x452), 0x452)
+def dje(g, d):
+    g.line((d.l, d.A), (d.l, d.B)); g.line((d.l - 62, 632), (d.l + 168, 632))
+    arch(g, d, d.l, d.r, bot=d.B + 40)
+    rj, rjx = 125, 130
+    g.pen().M(d.r, d.B + 40).L(d.r, d.Dn + rj).arc(d.r - rjx, d.Dn + rj, rjx, rj, 0, -1).L(d.r - rjx - 60, d.Dn)
+
+
+def lje(g, d, f):
+    w = d.wm
+    top, bot, _, _ = thin_frame(d, f, w)
+    xs = 292
+    g.line((44 + w / 2, bot), (118, top), (xs, top), (xs, bot), w=w)
+    ym = bot + (top - bot) * 0.56
+    g.pen(w).M(xs, ym).L(410, ym).arc(410, (ym + bot) / 2, 552 - w / 2 - 410, (ym - bot) / 2, 1, -1).L(xs, bot)
+
+
+pair(U_(0x409), [0x409], U_(0x459), [0x459], lje)
+
+
+def nje(g, d, f):
+    w = d.wm
+    top, bot, _, _ = thin_frame(d, f, w)
+    x0, xs = 56 + w / 2, 292
+    ym = bot + (top - bot) * 0.56
+    g.line((x0, top), (x0, bot), w=w); g.line((xs, top), (xs, bot), w=w); g.line((x0, ym), (xs, ym), w=w)
+    g.pen(w).M(xs, ym).L(410, ym).arc(410, (ym + bot) / 2, 552 - w / 2 - 410, (ym - bot) / 2, 1, -1).L(xs, bot)
+
+
+pair(U_(0x40A), [0x40A], U_(0x45A), [0x45A], nje)
+
+
+def dzhe(g, d, f):
+    g.line((f.l, f.T), (f.l, f.B), (f.r, f.B), (f.r, f.T)); g.line((300, f.B), (300, f.tail))
+
+
+pair(U_(0x40F), [0x40F], U_(0x45F), [0x45F], dzhe)
+
+
+def ka_tail(g, d, f):
+    if f.cap:
+        K_(g, d)
+    else:
+        kgreenlandic(g, d)
+    tail_r(g, d, f.r + 8)
+
+
+pair(U_(0x49A), [0x49A], U_(0x49B), [0x49B], ka_tail)
+
+
+def en(g, d, f):
+    g.line((f.l, f.T), (f.l, f.B)); g.line((f.r, f.T), (f.r, f.B)); g.line((f.l, f.cy), (f.r, f.cy))
+
+
+register(U_(0x43D), 0x43D, lambda g, d: en(g, d, Fr(d, False)))
+
+
+def en_tail(g, d, f):
+    g.line((f.l, f.T), (f.l, f.B)); g.line((f.l, f.cy), (f.r - 20, f.cy))
+    g.line((f.r - 20, f.T), (f.r - 20, f.B), (f.r + 44, f.B), (f.r + 44, f.tail))
+
+
+pair(U_(0x4A2), [0x4A2], U_(0x4A3), [0x4A3], en_tail)
+
+
+def ha_tail(g, d, f):
+    g.line((f.l, f.T), (f.r - 10, f.B)); g.line((f.r - 10, f.T), (f.l, f.B))
+    g.line((f.r - 10, f.B), (f.r + 44, f.B), (f.r + 44, f.tail))
+
+
+pair(U_(0x4B2), [0x4B2], U_(0x4B3), [0x4B3], ha_tail)
+
+
+@glyph(U_(0x43C), 0x43C)
+def em(g, d):
+    x0, x1 = d.l - 34, d.r + 34
+    g.line((x0, d.B), (x0, d.X), (300, d.B + (d.X - d.B) * 0.30), (x1, d.X), (x1, d.B))
+
+
+@glyph(U_(0x442), 0x442)
+def te(g, d):
+    g.line((d.l - 34, d.X), (d.r + 34, d.X)); g.line((300, d.X), (300, d.B))
+
+
+@glyph(U_(0x4AF), 0x4AF)
+def ustraight(g, d):
+    g.line((d.rl - 6, d.X), (300, d.B), (d.rr + 6, d.X)); g.line((300, d.B), (300, d.Dn))
+
+
+@glyph(U_(0x4B0), 0x4B0)
+def Ustraightbar(g, d):
+    Y(g, d); g.line((176, CAP * 0.30), (424, CAP * 0.30))
+
+
+@glyph(U_(0x4B1), 0x4B1)
+def ustraightbar(g, d):
+    ustraight(g, d); g.line((186, -78), (414, -78))
+
+
+@glyph(U_(0x4BA), 0x4BA)
+def Shha(g, d):
+    g.line((d.Cl, d.C), (d.Cl, d.B)); arch(g, d, d.Cl, d.Cr, top=d.B + (d.C - d.B) * 0.64)
+
+
+def obarred(g, d, f):
+    g.ell(300, f.cy, (f.or_ - f.ol) / 2, f.ry); g.line((f.ol, f.cy), (f.or_, f.cy))
+
+
+pair(U_(0x4E8), [0x4E8], U_(0x4E9), [0x4E9], obarred)
+
+
+# ------------------------------------------------------- accented letters ---
+_COMP = [
+    ("A", [("macron", 0x100), ("breve", 0x102), ("ogonek", 0x104)]),
+    ("C", [("acute", 0x106), ("caron", 0x10C), ("dotaccent", 0x10A), ("circumflex", 0x108)]),
+    ("D", [("caron", 0x10E)]),
+    ("E", [("macron", 0x112), ("dotaccent", 0x116), ("ogonek", 0x118), ("caron", 0x11A), ("breve", 0x114),
+           ("tilde", 0x1EBC)]),
+    ("G", [("breve", 0x11E), ("commabelow", 0x122), ("dotaccent", 0x120), ("circumflex", 0x11C)]),
+    ("H", [("circumflex", 0x124)]),
+    ("I", [("macron", 0x12A), ("ogonek", 0x12E), ("dotaccent", 0x130), ("tilde", 0x128), ("breve", 0x12C)]),
+    ("J", [("circumflex", 0x134)]),
+    ("K", [("commabelow", 0x136)]),
+    ("L", [("acute", 0x139), ("commabelow", 0x13B), ("caronalt", 0x13D)]),
+    ("N", [("acute", 0x143), ("commabelow", 0x145), ("caron", 0x147)]),
+    ("O", [("macron", 0x14C), ("hungarumlaut", 0x150), ("breve", 0x14E)]),
+    ("R", [("acute", 0x154), ("commabelow", 0x156), ("caron", 0x158)]),
+    ("S", [("acute", 0x15A), ("cedilla", 0x15E), ("commabelow", 0x218), ("circumflex", 0x15C)]),
+    ("T", [("cedilla", 0x162), ("caron", 0x164), ("commabelow", 0x21A)]),
+    ("U", [("macron", 0x16A), ("ring", 0x16E), ("hungarumlaut", 0x170), ("ogonek", 0x172), ("tilde", 0x168),
+           ("breve", 0x16C)]),
+    ("W", [("circumflex", 0x174), ("grave", 0x1E80), ("acute", 0x1E82), ("dieresis", 0x1E84)]),
+    ("Y", [("circumflex", 0x176), ("grave", 0x1EF2), ("tilde", 0x1EF8)]),
+    ("Z", [("acute", 0x179), ("dotaccent", 0x17B)]),
+    ("a", [("macron", 0x101), ("breve", 0x103), ("ogonek", 0x105)]),
+    ("c", [("acute", 0x107), ("caron", 0x10D), ("dotaccent", 0x10B), ("circumflex", 0x109)]),
+    ("d", [("caronalt", 0x10F)]),
+    ("e", [("macron", 0x113), ("dotaccent", 0x117), ("ogonek", 0x119), ("caron", 0x11B), ("breve", 0x115),
+           ("tilde", 0x1EBD)]),
+    ("g", [("breve", 0x11F), ("commaabove", 0x123), ("dotaccent", 0x121), ("circumflex", 0x11D)]),
+    ("h", [("circumflex", 0x125)]),
+    ("dotlessi", [("macron", 0x12B), ("tilde", 0x129), ("breve", 0x12D)]),
+    ("i", [("ogonek", 0x12F)]),
+    ("uni0237", [("circumflex", 0x135)]),
+    ("k", [("commabelow", 0x137)]),
+    ("l", [("acute", 0x13A), ("commabelow", 0x13C), ("caronalt", 0x13E)]),
+    ("n", [("acute", 0x144), ("commabelow", 0x146), ("caron", 0x148)]),
+    ("o", [("macron", 0x14D), ("hungarumlaut", 0x151), ("breve", 0x14F)]),
+    ("r", [("acute", 0x155), ("commabelow", 0x157), ("caron", 0x159)]),
+    ("s", [("acute", 0x15B), ("cedilla", 0x15F), ("commabelow", 0x219), ("circumflex", 0x15D)]),
+    ("t", [("cedilla", 0x163), ("caronalt", 0x165), ("commabelow", 0x21B)]),
+    ("u", [("macron", 0x16B), ("ring", 0x16F), ("hungarumlaut", 0x171), ("ogonek", 0x173), ("tilde", 0x169),
+           ("breve", 0x16D)]),
+    ("w", [("circumflex", 0x175), ("grave", 0x1E81), ("acute", 0x1E83), ("dieresis", 0x1E85)]),
+    ("y", [("circumflex", 0x177), ("grave", 0x1EF3), ("tilde", 0x1EF9)]),
+    ("z", [("acute", 0x17A), ("dotaccent", 0x17C)]),
+    ("AE", [("acute", 0x1FC)]), ("ae", [("acute", 0x1FD)]),
+    ("Oslash", [("acute", 0x1FE)]), ("oslash", [("acute", 0x1FF)]),
+    # Vietnamese
+    ("A", [("dotbelow", 0x1EA0), ("hookabove", 0x1EA2), ("circumflex+acute", 0x1EA4), ("circumflex+grave", 0x1EA6),
+           ("circumflex+hookabove", 0x1EA8), ("circumflex+tilde", 0x1EAA), ("circumflex+dotbelow", 0x1EAC),
+           ("breve+acute", 0x1EAE), ("breve+grave", 0x1EB0), ("breve+hookabove", 0x1EB2), ("breve+tilde", 0x1EB4),
+           ("breve+dotbelow", 0x1EB6)]),
+    ("a", [("dotbelow", 0x1EA1), ("hookabove", 0x1EA3), ("circumflex+acute", 0x1EA5), ("circumflex+grave", 0x1EA7),
+           ("circumflex+hookabove", 0x1EA9), ("circumflex+tilde", 0x1EAB), ("circumflex+dotbelow", 0x1EAD),
+           ("breve+acute", 0x1EAF), ("breve+grave", 0x1EB1), ("breve+hookabove", 0x1EB3), ("breve+tilde", 0x1EB5),
+           ("breve+dotbelow", 0x1EB7)]),
+    ("E", [("dotbelow", 0x1EB8), ("hookabove", 0x1EBA), ("circumflex+acute", 0x1EBE), ("circumflex+grave", 0x1EC0),
+           ("circumflex+hookabove", 0x1EC2), ("circumflex+tilde", 0x1EC4), ("circumflex+dotbelow", 0x1EC6)]),
+    ("e", [("dotbelow", 0x1EB9), ("hookabove", 0x1EBB), ("circumflex+acute", 0x1EBF), ("circumflex+grave", 0x1EC1),
+           ("circumflex+hookabove", 0x1EC3), ("circumflex+tilde", 0x1EC5), ("circumflex+dotbelow", 0x1EC7)]),
+    ("I", [("hookabove", 0x1EC8), ("dotbelow", 0x1ECA)]),
+    ("dotlessi", [("hookabove", 0x1EC9)]), ("i", [("dotbelow", 0x1ECB)]),
+    ("O", [("dotbelow", 0x1ECC), ("hookabove", 0x1ECE), ("circumflex+acute", 0x1ED0), ("circumflex+grave", 0x1ED2),
+           ("circumflex+hookabove", 0x1ED4), ("circumflex+tilde", 0x1ED6), ("circumflex+dotbelow", 0x1ED8)]),
+    ("o", [("dotbelow", 0x1ECD), ("hookabove", 0x1ECF), ("circumflex+acute", 0x1ED1), ("circumflex+grave", 0x1ED3),
+           ("circumflex+hookabove", 0x1ED5), ("circumflex+tilde", 0x1ED7), ("circumflex+dotbelow", 0x1ED9)]),
+    ("Ohorn", [("acute", 0x1EDA), ("grave", 0x1EDC), ("hookabove", 0x1EDE), ("tilde", 0x1EE0), ("dotbelow", 0x1EE2)]),
+    ("ohorn", [("acute", 0x1EDB), ("grave", 0x1EDD), ("hookabove", 0x1EDF), ("tilde", 0x1EE1), ("dotbelow", 0x1EE3)]),
+    ("U", [("dotbelow", 0x1EE4), ("hookabove", 0x1EE6)]), ("u", [("dotbelow", 0x1EE5), ("hookabove", 0x1EE7)]),
+    ("Uhorn", [("acute", 0x1EE8), ("grave", 0x1EEA), ("hookabove", 0x1EEC), ("tilde", 0x1EEE), ("dotbelow", 0x1EF0)]),
+    ("uhorn", [("acute", 0x1EE9), ("grave", 0x1EEB), ("hookabove", 0x1EED), ("tilde", 0x1EEF), ("dotbelow", 0x1EF1)]),
+    ("Y", [("dotbelow", 0x1EF4), ("hookabove", 0x1EF6)]), ("y", [("dotbelow", 0x1EF5), ("hookabove", 0x1EF7)]),
+    # Cyrillic
+    (U_(0x418), [("breve", 0x419), ("macron", 0x4E2)]), (U_(0x438), [("breve", 0x439), ("macron", 0x4E3)]),
+    (U_(0x423), [("breve", 0x40E), ("macron", 0x4EE)]), ("y", [("breve", 0x45E), ("macron", 0x4EF)]),
+    # Greek
+    ("A", [("tonoscap", 0x386)]), ("E", [("tonoscap", 0x388)]), ("H", [("tonoscap", 0x389)]),
+    ("I", [("tonoscap", 0x38A)]), ("O", [("tonoscap", 0x38C)]), ("Y", [("tonoscap", 0x38E)]),
+    ("Omega", [("tonoscap", 0x38F)]),
+    (U_(0x3B1), [("tonos", 0x3AC)]), (U_(0x3B5), [("tonos", 0x3AD)]), (U_(0x3B7), [("tonos", 0x3AE)]),
+    (U_(0x3B9), [("tonos", 0x3AF), ("dieresis", 0x3CA), ("dialytikatonos", 0x390)]),
+    ("o", [("tonos", 0x3CC)]),
+    (U_(0x3C5), [("tonos", 0x3CD), ("dieresis", 0x3CB), ("dialytikatonos", 0x3B0)]),
+    (U_(0x3C9), [("tonos", 0x3CE)]),
+]
+for _base, _accs in _COMP:
+    for _kind, _u in _accs:
+        register(uname(_u), _u, comp(_base, _kind))
+
+
+# spacing and combining marks
+def spacing_mark(kind):
+    return lambda g, d: mark(g, d, kind)
+
+
+for _nm, _u, _k in [("breve", 0x2D8, "breve"), ("dotaccent", 0x2D9, "dotaccent"), ("ogonek", 0x2DB, "ogonek"),
+                    ("hungarumlaut", 0x2DD, "hungarumlaut"), (U_(0x384), 0x384, "tonos"),
+                    (U_(0x385), 0x385, "dialytikatonos")]:
+    register(_nm, _u, spacing_mark(_k))
+
+
+def combining(kind):
+    """Zero-width mark that sits over the preceding cell."""
+    def fn(g, d):
+        st = len(g.items)
+        if kind == "horn":
+            horn_at(g, d, -86, XH - 60)
+        else:
+            mark(g, d, kind)
+            g.xform(lambda x, y: (x - ADV, y), st)
+        g.adv = 0
+    return fn
+
+
+for _u, _k in [(0x300, "grave"), (0x301, "acute"), (0x302, "circumflex"), (0x303, "tilde"), (0x304, "macron"),
+               (0x306, "breve"), (0x307, "dotaccent"), (0x308, "dieresis"), (0x309, "hookabove"), (0x30A, "ring"),
+               (0x30B, "hungarumlaut"), (0x30C, "caron"), (0x312, "commaabove"), (0x31B, "horn"),
+               (0x323, "dotbelow"), (0x326, "commabelow"), (0x327, "cedilla"), (0x328, "ogonek")]:
+    register(uname(_u), _u, combining(_k))
+
+
+# ------------------------------------------------------------ currencies ---
+@glyph("colonmonetary", 0x20A1)
+def colonmonetary(g, d):
+    C(g, d)
+    w = d.sw * 0.8
+    g.line((232, d.B - 56), (318, d.C + 56), w=w); g.line((336, d.B - 56), (422, d.C + 56), w=w)
+
+
+@glyph(U_(0x20A6), 0x20A6)
+def naira(g, d):
+    N(g, d)
+    for f in (0.36, 0.64):
+        g.line((d.Cl - 46, CAP * f), (d.Cr + 46, CAP * f), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20A8), 0x20A8)
+def rupeesign(g, d):
+    st = len(g.items)
+    R(g, d)
+    g.xform(lambda x, y: (d.Cl - 30 + (x - d.Cl) * 0.56, y), st)
+    st = len(g.items)
+    s(g, d)
+    g.xform(lambda x, y: (430 + (x - 300) * 0.5, y * 0.9), st)
+
+
+@glyph(U_(0x20A9), 0x20A9)
+def won(g, d):
+    W(g, d)
+    for f in (0.36, 0.60):
+        g.line((30 + d.h, CAP * f), (570 - d.h, CAP * f), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20AA), 0x20AA)
+def sheqel(g, d):
+    x0, x3 = 70 + d.h, 530 - d.h
+    g.line((x0, d.B), (x0, d.C), (330, d.C), (408, d.C - 40), (408, d.B + 250))
+    g.line((x3, d.C), (x3, d.B), (270, d.B), (192, d.B + 40), (192, d.C - 250))
+
+
+@glyph("dong", 0x20AB)
+def dong(g, d):
+    st = len(g.items)
+    dcroat(g, d)
+    g.xform(lambda x, y: (300 + (x - 300) * 0.86, 90 + y * 0.84), st)
+    g.line((d.rl + 10, -60), (d.r + 10, -60))
+
+
+@glyph(U_(0x20AD), 0x20AD)
+def kip(g, d):
+    K_(g, d); g.line((d.Cl - 50, d.ccy + 24), (d.Cr - 20, d.ccy + 24), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20AE), 0x20AE)
+def tugrik(g, d):
+    T(g, d)
+    g.line((196, 236), (404, 330), w=d.sw * 0.8); g.line((196, 380), (404, 474), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20B1), 0x20B1)
+def peso(g, d):
+    P(g, d)
+    for yy in (d.C - 120, d.C - 250):
+        g.line((d.Cl - 50, yy), (d.Cr + 30, yy), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20B2), 0x20B2)
+def guarani(g, d):
+    G_(g, d); g.line((300, d.C + 76), (300, d.B - 76))
+
+
+@glyph(U_(0x20B4), 0x20B4)
+def hryvnia(g, d):
+    st = len(g.items)
+    S(g, d)
+    g.xform(lambda x, y: (600 - x, y), st)
+    for f in (0.38, 0.62):
+        g.line((d.Cl - 30, CAP * f), (d.Cr + 30, CAP * f), w=d.sw * 0.8)
+
+
+@glyph(U_(0x20B5), 0x20B5)
+def cedi(g, d):
+    C(g, d); g.line((300, d.C + 76), (300, d.B - 76))
+
+
+@glyph(U_(0x20B8), 0x20B8)
+def tenge(g, d):
+    g.line((d.Cl - 15, d.C), (d.Cr + 15, d.C)); g.line((d.Cl - 15, d.C - 150), (d.Cr + 15, d.C - 150))
+    g.line((300, d.C - 150), (300, d.B))
+
+
+@glyph(U_(0x20B9), 0x20B9)
+def rupee(g, d):
+    top2 = d.C - 168
+    ym = CAP * 0.40
+    g.line((d.Cl - 10, d.C), (d.Cr + 20, d.C)); g.line((d.Cl - 10, top2), (d.Cr + 20, top2))
+    ry = (d.C - ym) / 2
+    g.pen().M(d.Cl - 10, d.C).L(250, d.C).arc(250, d.C - ry, 140, ry, 1, -1).L(d.Cl, ym).L(d.Cr, d.B)
+
+
+@glyph(U_(0x20BA), 0x20BA)
+def lira(g, d):
+    x0 = 220
+    g.line((x0, d.C), (x0, d.B + 40))
+    rx, ry = 240, 300
+    g.pen().M(x0, d.B + 40).L(x0, d.B).L(300, d.B).arc(300, d.B - d.o + ry, rx, ry, 3, 4.28)
+    w = d.sw * 0.8
+    g.line((120, 292), (400, 394), w=w); g.line((120, 432), (400, 534), w=w)
+
+
+@glyph(U_(0x20BC), 0x20BC)
+def manat(g, d):
+    rx = (d.Or - d.Ol) / 2
+    ry = CAP * 0.40
+    cy = d.B + CAP * 0.30
+    g.pen().M(d.Ol, d.B).L(d.Ol, cy).arc(300, cy, rx, ry, 2, 0).L(d.Or, d.B)
+    g.line((300, d.C), (300, d.B))
+
+
+@glyph(U_(0x20BD), 0x20BD)
+def ruble(g, d):
+    P(g, d); g.line((d.Cl - 50, CAP * 0.22), (d.Cl + 230, CAP * 0.22))
+
+
+@glyph(U_(0x20BE), 0x20BE)
+def lari(g, d):
+    # matches the Sans: bowl open at the upper right, left stem, two verticals
+    rx = (d.Or - d.Ol) / 2
+    ry = CAP * 0.25
+    cy = d.B + 100 + ry
+    g.pen().M(d.Ol, CAP * 0.5).L(d.Ol, cy).arc(300, cy, rx, ry, 2, 4.35)
+    for x in (232, 368):
+        g.line((x, d.C), (x, cy - ry * 0.25), w=d.sw * 0.7)
+    g.line((d.Cl - 30, d.B), (d.Cr + 30, d.B))
+
+
+@glyph(U_(0x20BF), 0x20BF)
+def bitcoin(g, d):
+    B(g, d)
+    for xx in (236, 344):
+        g.line((xx, d.C + 80), (xx, d.C)); g.line((xx, d.B), (xx, d.B - 80))
+
+
+@glyph(U_(0xE3F), 0xE3F)
+def baht(g, d):
+    B(g, d); g.line((262, d.C + 84), (262, d.B - 84))
+
+
+# --------------------------------------------------------- symbols, maths ---
+@glyph(U_(0x2016), 0x2016)
+def dblverticalbar(g, d):
+    g.line((216, d.A + 40), (216, d.Dn - 20)); g.line((384, d.A + 40), (384, d.Dn - 20))
+
+
+@glyph("minute", 0x2032)
+def minute(g, d):
+    g.line((334, d.C + 14), (276, d.C - 196))
+
+
+@glyph("second", 0x2033)
+def second(g, d):
+    g.line((258, d.C + 14), (200, d.C - 196)); g.line((418, d.C + 14), (360, d.C - 196))
+
+
+@glyph("fraction", 0x2044)
+def fractionslash(g, d):
+    g.line((120, 40), (480, 660))
+
+
+for _nm, _u in [("four", 0x2074), ("five", 0x2075), ("six", 0x2076), ("seven", 0x2077), ("eight", 0x2078),
+                ("nine", 0x2079)]:
+    register(U_(_u), _u, sup_digit(_nm))
+
+
+def sub_digit(name):
+    def fn(g, d):
+        sc = 0.56
+        build_into(g, d, name, lambda x, y: (300 + (x - 300) * sc, -132 + y * sc), d.sw * 0.72)
+    return fn
+
+
+for _i, _nm in enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]):
+    register(U_(0x2081 + _i), 0x2081 + _i, sub_digit(_nm))
+
+register("onethird", 0x2153, fraction("one", "three"))
+register("twothirds", 0x2154, fraction("two", "three"))
+
+
+@glyph(U_(0x2113), 0x2113)
+def litre(g, d):
+    yb = d.B - d.o + 10
+    (g.pen().M(160, 250).C(290, 330, 420, 480, 420, 600).C(420, 690, 380, d.A, 322, d.A)
+     .C(262, d.A, 232, 690, 232, 600).L(232, 160).C(232, 50, 280, yb, 344, yb).C(402, yb, 440, 34, 470, 100))
+
+
+@glyph(U_(0x2116), 0x2116)
+def numero(g, d):
+    st = len(g.items)
+    N(g, d)
+    g.xform(lambda x, y: (d.Cl - 30 + (x - d.Cl) * 0.66, y), st)
+    w = d.sw * 0.72
+    g.ell(470, d.C - 128, 72, 104, w=w)
+    g.line((390, d.C - 316), (550, d.C - 316), w=w)
+
+
+@glyph("estimated", 0x212E)
+def estimated(g, d):
+    cy = d.ccy
+    rx = (d.Or - d.Ol) / 2
+    ry = d.cry - 30
+    g.pen().M(d.Ol, cy).L(d.Or, cy).arc(300, cy, rx, ry, 0, 3.62)
+
+
+@glyph("arrowupdn", 0x2195)
+def arrowupdn(g, d):
+    g.line((300, 10), (300, 690))
+    g.line((150, 540), (300, 690), (450, 540)); g.line((150, 160), (300, 10), (450, 160))
+
+
+def diag_arrow(fx, fy):
+    def fn(g, d):
+        P0, P1 = (130, 180), (466, 516)
+        H0, H1 = (266, 516), (466, 316)
+        tr = lambda p: (600 - p[0] if fx else p[0], 700 - p[1] if fy else p[1])
+        g.line(tr(P0), tr(P1)); g.line(tr(H0), tr(P1), tr(H1))
+    return fn
+
+
+register(U_(0x2197), 0x2197, diag_arrow(False, False))
+register(U_(0x2196), 0x2196, diag_arrow(True, False))
+register(U_(0x2198), 0x2198, diag_arrow(False, True))
+register(U_(0x2199), 0x2199, diag_arrow(True, True))
+
+
+@glyph("partialdiff", 0x2202)
+def partialdiff(g, d):
+    cy, ry = d.B + 215, 215 + d.o
+    rx = (d.rr - d.rl) / 2
+    g.ell(300, cy, rx, ry)
+    g.pen().M(d.rr, cy).C(d.rr, cy + 330, 430, d.C + 10, 220, d.C - 20)
+
+
+@glyph("emptyset", 0x2205)
+def emptyset(g, d):
+    g.ell(300, 350, 200, 200, k=KC); g.line((96, 86), (504, 614))
+
+
+@glyph("product", 0x220F)
+def product(g, d):
+    g.line((d.Cl - 30, d.A + 10), (d.Cr + 30, d.A + 10))
+    g.line((d.Cl, d.A + 10), (d.Cl, d.Dn + 30)); g.line((d.Cr, d.A + 10), (d.Cr, d.Dn + 30))
+
+
+@glyph("summation", 0x2211)
+def summation(g, d):
+    mid = (d.A + d.Dn) / 2 + 10
+    g.line((d.Cr + 10, d.A + 10), (d.Cl, d.A + 10), (280, mid), (d.Cl, d.Dn + 30), (d.Cr + 10, d.Dn + 30))
+
+
+@glyph("minus", 0x2212)
+def minus(g, d):
+    g.line((125, d.MA), (475, d.MA))
+
+
+@glyph("radical", 0x221A)
+def radical(g, d):
+    g.line((70, 330), (156, 356), (276, d.B), (420, d.A + 10), (560 - d.h, d.A + 10))
+
+
+@glyph("infinity", 0x221E)
+def infinity(g, d):
+    w = d.sw * 0.86
+    g.ell(186, d.MA, 106, 92, w=w); g.ell(414, d.MA, 106, 92, w=w)
+
+
+@glyph("integral", 0x222B)
+def integral(g, d):
+    (g.pen().M(440, d.A).C(350, d.A + 16, 300, d.A - 50, 300, d.A - 160).L(300, d.Dn + 160)
+     .C(300, d.Dn + 50, 250, d.Dn - 16, 160, d.Dn))
+
+
+def tilde_line(g, d, yy):
+    aa = 50
+    (g.pen().M(120, yy - aa * 0.6).C(170, yy + aa * 1.4, 250, yy + aa * 1.4, 300, yy)
+     .C(350, yy - aa * 1.4, 430, yy - aa * 1.4, 480, yy + aa * 0.6))
+
+
+@glyph("approxequal", 0x2248)
+def approxequal(g, d):
+    tilde_line(g, d, d.MA + 96); tilde_line(g, d, d.MA - 96)
+
+
+@glyph("notequal", 0x2260)
+def notequal(g, d):
+    equal(g, d); g.line((200, d.MA - 230), (400, d.MA + 230))
+
+
+@glyph("lessequal", 0x2264)
+def lessequal(g, d):
+    g.line((465, d.MA + 250), (135, d.MA + 80), (465, d.MA - 90)); g.line((135, d.MA - 200), (465, d.MA - 200))
+
+
+@glyph("greaterequal", 0x2265)
+def greaterequal(g, d):
+    g.line((135, d.MA + 250), (465, d.MA + 80), (135, d.MA - 90)); g.line((135, d.MA - 200), (465, d.MA - 200))
+
+
+@glyph(U_(0x24B9), 0x24B9)
+def circledD(g, d):
+    w = d.sw * 0.7
+    g.ell(300, 350, 250 - w / 2, 250 - w / 2, w=w, k=0.6)
+    st = len(g.items); D_(g, d)
+    g.xform(lambda x, y: (300 + (x - 300) * 0.48, 350 + (y - d.ccy) * 0.48), st, w)
+
+
+# ---------------------------------------------------------------- shapes ---
+def outline_poly(g, d, pts, w=None):
+    """A shape drawn as its outline: the pen runs just inside the edge."""
+    ins = inset_poly(pts, (w or d.sw) / 2)
+    p = g.pen(w).M(*ins[0])
+    for q in ins[1:]:
+        p.L(*q)
+    p.Z()
+
+
+def tri_pts(cx, cy, hgt, direction, wf=0.88):
+    w = hgt * wf
+    x0 = cx - w * 0.45
+    pts = [(x0, cy + hgt / 2), (x0, cy - hgt / 2), (x0 + w, cy)]
+    rot = {"right": lambda p: p, "left": lambda p: (2 * cx - p[0], p[1]),
+           "up": lambda p: (cx - (p[1] - cy), cy + (p[0] - cx)),
+           "down": lambda p: (cx + (p[1] - cy), cy - (p[0] - cx))}[direction]
+    pts = [rot(p) for p in pts]
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))
+    return pts if a > 0 else pts[::-1]
+
+
+for _u, _dir, _size, _white in [(0x25B3, "up", 470, True), (0x25B4, "up", 260, False), (0x25B5, "up", 260, True),
+                                (0x25B7, "right", 500, True), (0x25B8, "right", 280, False),
+                                (0x25B9, "right", 280, True), (0x25BD, "down", 470, True),
+                                (0x25BE, "down", 260, False), (0x25BF, "down", 260, True),
+                                (0x25C1, "left", 500, True), (0x25C2, "left", 280, False),
+                                (0x25C3, "left", 280, True)]:
+    def _fn(g, d, _dir=_dir, _size=_size, _white=_white):
+        small = _size < 300
+        pts = tri_pts(300, IC, _size + 40 * small, _dir)
+        if _white:
+            # small outlines get a lighter pen so the counter stays open at Bold
+            outline_poly(g, d, pts, d.sw * 0.5 if small else None)
+        else:
+            g.rpoly(pts, 24)
+    register(U_(_u), _u, _fn)
+
+
+@glyph("H18543", 0x25AA)
+def blacksmallsquare(g, d):
+    g.rrect(178, IC - 122, 422, IC + 122, 20)
+
+
+@glyph("H18551", 0x25AB)
+def whitesmallsquare(g, d):
+    outline_poly(g, d, [(178, IC - 122), (422, IC - 122), (422, IC + 122), (178, IC + 122)], d.sw * 0.6)
+
+
+@glyph(U_(0x25C6), 0x25C6)
+def blackdiamond(g, d):
+    g.rpoly([(300, IC - 270), (540, IC), (300, IC + 270), (60, IC)], 30)
+
+
+@glyph(U_(0x25C7), 0x25C7)
+def whitediamond(g, d):
+    outline_poly(g, d, [(300, IC - 270), (540, IC), (300, IC + 270), (60, IC)])
+
+
+@glyph("lozenge", 0x25CA)
+def lozenge(g, d):
+    outline_poly(g, d, [(300, IC - 300), (480, IC), (300, IC + 300), (120, IC)])
+
+
+@glyph("openbullet", 0x25E6)
+def openbullet(g, d):
+    r0 = d.rd * 1.7
+    g.ell(300, 310, r0 - d.h * 0.6, r0 - d.h * 0.6, w=d.sw * 0.6, k=KC)
+
+
+@glyph(U_(0x27E8), 0x27E8)
+def angleleft(g, d):
+    g.line((400, d.A + 30), (216, (d.A + d.Dn) / 2 + 10), (400, d.Dn - 10))
+
+
+register(U_(0x27E9), 0x27E9, mirrored(angleleft))
+
+
 # Copyright and licence, written into every font's name table.
 LEGAL = {
     "copyright": "Copyright 2026 OK, Nice! (https://oknice.dev)",
@@ -1821,7 +3332,7 @@ def make(name, sw):
     d = D(sw)
     g = G(d)
     REG[name](g, d)
-    return g, ADV
+    return g, getattr(g, "adv", ADV)
 
 
 def fea():
@@ -1871,7 +3382,7 @@ def build(style, weight, sw, pan_w):
         tg.recalcBounds(None)
         glyphs[name] = tg
         lsb = getattr(tg, "xMin", 0) if tg.numberOfContours else 0
-        metrics[name] = (ADV, lsb)
+        metrics[name] = (getattr(g, "adv", ADV), lsb)
         if tg.numberOfContours:
             ymin, ymax = min(ymin, tg.yMin), max(ymax, tg.yMax)
         for u in unis:
