@@ -1468,11 +1468,16 @@ def numbersign(g, d):
         diag(g, (x0 - 40, 0), (x0 + 40, CAP), d.s * 0.92)
 
 
+PCT_RR, PCT_RY, PCT_W = 124, 0.235, 0.9   # % ‰ rings: ~47% of cap height, near stem weight
+
+
 @glyph("percent", 0x25, sp="AA")
 def percent(g, d):
+    # rings at 40% of the cap height in a lighter stroke read as superiors beside full figures
+    # ("100°/o"); larger and nearer stem weight, they hold up in UI sizes like "98%"
     W = d.gw(700, 1.6)
-    rr, ry = d.gw(110, 0.4), CAP * 0.2
-    w_ = d.s * 0.82
+    rr, ry = d.gw(PCT_RR, 0.4), CAP * PCT_RY
+    w_ = d.s * PCT_W
     ring(g, rr, CAP - ry, rr, ry, w_, w_ * 0.92)
     ring(g, W - rr, ry - OV, rr, ry, w_, w_ * 0.92)
     diag_in(g, W - rr * 1.1, CAP, rr * 1.1, 0, d.td * 0.86, -1, 1)
@@ -2553,8 +2558,8 @@ def dblverticalbar(g, d):
 def perthousand(g, d):
     percent(g, d)
     W = d.gw(700, 1.6)
-    rr, ry = d.gw(110, 0.4), CAP * 0.2
-    w_ = d.s * 0.82
+    rr, ry = d.gw(PCT_RR, 0.4), CAP * PCT_RY
+    w_ = d.s * PCT_W
     ring(g, W + rr + d.gw(40, 0.3), ry - OV, rr, ry, w_, w_ * 0.92)
 
 
@@ -3621,8 +3626,12 @@ def beta(g, d):
 
 @letter(U_(0x3B3), 0x3B3, sp="VV")
 def gamma(g, d):
+    # arms meet on the baseline and a stem drops into the descender: a v with its point
+    # merely lowered read as ν at text sizes
     W = d.gw(452, 1.6)
-    vee(g, d, 0, W, XH, DESC * 0.62)
+    vee(g, d, 0, W, XH, 0)
+    s = d.s
+    rect(g, W / 2 - s / 2, DESC * 0.86, W / 2 + s / 2, d.t)
     g.anchor = W / 2
 
 
@@ -3643,11 +3652,14 @@ def epsilon(g, d):
 
 @letter(U_(0x3B6), 0x3B6, sp="AA")
 def zeta(g, d):
+    # a bar over a tall curved spine that ends in the ς / ξ tail; drawn as a straight
+    # diagonal it was a Latin Z, and read as capital Ζ in running Greek
     W = d.gw(400, 1.2)
     t = d.t
-    rect(g, d.gw(24), ASC - t, W, ASC)
-    diag_in(g, W - 8, ASC - t, 0, t - OV, d.td, -1, 1, t / 2, 0)
-    tail_hook(g, d, 0, W)
+    rect(g, W * 0.34, ASC - t, W, ASC)
+    cy, ry = (ASC - OV) / 2, (ASC + OV) / 2
+    band(g, W / 2, cy, W / 2, ry, 1.0, 3.0, d.so, d.tc)
+    tail_hook(g, d, W / 2, W * 0.86)
 
 
 @letter(U_(0x3B7), 0x3B7, sp="HH")

@@ -1446,7 +1446,9 @@ def tilde(g, d):
 
 @glyph("endash", 0x2013)
 def endash(g, d):
-    g.line((80, d.MA), (520, d.MA))
+    # midway between hyphen and em dash: at 80-520 it was within 10% of the em dash and the two
+    # couldn't be told apart (the em dash bleeds to the cell edges, so it can't grow instead)
+    g.line((110, d.MA), (490, d.MA))
 
 
 @glyph("emdash", 0x2014)
