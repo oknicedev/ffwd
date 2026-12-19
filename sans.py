@@ -1080,8 +1080,8 @@ def two(g, d):
     rect(g, 0, 0, W, d.t)
 
 
-@glyph("three", 0x33, sp="FF")
-def three(g, d):
+def three_sk(g, d, end=-1.64):
+    """The 3; end is where its lower bowl stops (ξ stops it at the bottom, to run into its tail)."""
     W = d.gw(436, 1.1)
     t = d.t
     ym = CAP * 0.565
@@ -1090,8 +1090,13 @@ def three(g, d):
     cxu = W - rxu - d.gw(10, 0.1)
     band(g, cxu, CAP + OV - ryu, rxu, ryu, 1.76, -1, d.so, d.tc, d.so, t)
     ryl = (ym + t / 2 + OV) / 2
-    band(g, W / 2, ryl - OV, W / 2, ryl, 1, -1.64, d.so, t, d.so, d.tc)
+    band(g, W / 2, ryl - OV, W / 2, ryl, 1, end, d.so, t, d.so, d.tc)
     rect(g, W * 0.30, ym - t / 2, max(cxu, W / 2), ym + t / 2)
+
+
+@glyph("three", 0x33, sp="FF")
+def three(g, d):
+    three_sk(g, d)
 
 
 @glyph("four", 0x34, sp="FF")
@@ -1746,7 +1751,7 @@ def arrowdown(g, d):
 def small(g, d, name, sc, dx, dy, swf=1.35):
     d2 = D(d.sw * swf * (1 - 0.18 * d.hv))     # small forms stay open in the heavy weights
     sub = M.G(d2)
-    REG[name](sub, d2)
+    (REG[name] if isinstance(name, str) else name)(sub, d2)
     st = len(g.items)
     g.items.extend(sub.items)
     xform(g, lambda x_, y_: (x_ * sc + dx, y_ * sc + dy), st, ws=sc)
@@ -2213,7 +2218,7 @@ def germandbls(g, d):
     ryu = (ASC + OV - ym + t / 2) / 2
     cyu = ASC + OV - ryu
     band(g, rxu, cyu, rxu, ryu, 2, -1, d.so, d.tc, s, t)
-    rect(g, 0, 0, s, cyu)
+    rect(g, 0, 0, s, cyu + 2)   # into the arch: stopped flush, the two left a seam in the outline
     rxl = d.gw(186, 0.55)
     ryl = (ym + t / 2 + OV) / 2
     cxl = rxu + d.gw(26, 0.2)
@@ -2517,12 +2522,14 @@ def tail(g, d, xr):
     rect(g, xr + e - d.s * 0.92, -dd, xr + e, d.t)
 
 
-def tail_hook(g, d, x0, x1):
-    """Greek ζ ξ ς: the stroke runs along the baseline and turns down."""
-    rx, ry = d.gw(80, 0.4), d.gw(126, 0.3)
-    t = d.t
-    rect(g, x0, -OV, x1 - rx, t - OV)
-    band(g, x1 - rx, t - OV - ry, rx, ry, 1, -0.86, d.s, t, d.s, t)
+def tail_hook(g, d, x0, x1, t=None, y0=-OV):
+    """Greek ζ ξ ς: the stroke runs along the baseline and turns down. t and y0 are the
+    thickness and bottom of the bowl it runs out of, so the two meet without a step."""
+    # the turn must stay wider than the stroke, or its inner curve folds back on itself at heavy weights
+    rx, ry = max(d.gw(80, 0.4), d.s + 4), d.gw(126, 0.3)
+    t = d.tc if t is None else t
+    rect(g, x0, y0, x1 - rx, y0 + t)
+    band(g, x1 - rx, y0 + t - ry, rx, ry, 1, -0.86, d.s, t, d.s, t)
 
 
 def turn(g, f, cx, cy, a, start=0):
@@ -3685,7 +3692,9 @@ def zeta(g, d):
     # diagonal it was a Latin Z, and read as capital Ζ in running Greek
     W = d.gw(400, 1.2)
     t = d.t
-    rect(g, W * 0.34, ASC - t, W, ASC)
+    # the bar runs out of the top of the spine, at the spine's thickness: started further left
+    # its square corner stuck out past the curve, and the step under it showed
+    rect(g, W / 2, ASC - d.tc, W, ASC)
     cy, ry = (ASC - OV) / 2, (ASC + OV) / 2
     band(g, W / 2, cy, W / 2, ry, 1.0, 3.0, d.so, d.tc)
     tail_hook(g, d, W / 2, W * 0.86)
@@ -3736,10 +3745,13 @@ def xi(g, d):
     t = d.t
     rect(g, d.gw(24), ASC - t, W, ASC)
     hgt = ASC - t - d.gw(36, 0.2)
-    small(g, d, "three", hgt / CAP, 0, 0, CAP / hgt)
+    sc, swf = hgt / CAP, CAP / hgt
+    small(g, d, lambda g_, d_: three_sk(g_, d_, -1), sc, 0, 0, swf)
     b_ = ink(g.items[1:])
     xform(g, lambda x_, y_: (b_[0] + b_[1] - x_, y_), 1)
-    tail_hook(g, d, W * 0.40, W)
+    # from the bottom of the lower bowl, at that bowl's own (scaled) thickness
+    tb = D(d.sw * swf * (1 - 0.18 * d.hv)).tc * sc
+    tail_hook(g, d, (b_[0] + b_[1]) / 2, W, tb, -OV * sc)
 
 
 @letter(U_(0x3C1), 0x3C1, sp="HO")
