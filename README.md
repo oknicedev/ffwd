@@ -57,10 +57,11 @@ their own shapes.
   than 24 units, such as `Tï`, the italic `fï` or `ąj`), the pair is opened up
   instead. Kerning is written as class kerning by base letter, plus
   exceptions where an accent changes the result.
-- **Figure kerning.** Proportional figures are kerned the same way, against each
-  other, punctuation and letters (`74`, `7.`, `T4`, `“4”`). Figure-to-figure pairs
-  close only 30 % of the excess and keep at least 64 units of white, so numbers
-  stay even. Tabular figures are never kerned, so they keep their fixed width.
+- **Figure kerning.** Proportional figures (`pnum`) are kerned the same way, against
+  each other, punctuation and letters (`74`, `7.`, `T4`, `“4”`). Figure-to-figure
+  pairs close only 30 % of the excess and keep at least 64 units of white, so
+  numbers stay even. Tabular figures, the default, are never kerned, so they keep
+  their fixed width.
 - **Italic.** Every glyph is slanted 9° about half the x-height after spacing, so the
   spacing stays balanced. Four letters are redrawn as true italics: a single-storey
   `a` (and `æ`), an `e` that is a little narrower with its bar rising into the
@@ -76,11 +77,19 @@ their own shapes.
   and Medium italics in their own legacy families) and has `post.italicAngle` −9
   and a matching caret slope. Both Sans variable fonts carry an `ital` axis in STAT
   (Roman 0 ↔ Italic 1), so apps group them as one family.
-- **Figures** are proportional by default: spaced from their ink like letters and
-  kerned, for years, prices and codes like `S01E04` or `1080p` in running text.
-  Tabular figures (`tnum`, or `font-variant-numeric: tabular-nums` in CSS) are the
-  same drawings centred on one width (584 at Regular), for running clocks,
-  counters and columns, so nothing jitters; `pnum` switches back.
+- **Figures** are tabular by default: centred on one width (584 at Regular), so
+  running clocks, counters, scores and columns never jitter, also in apps that
+  can't turn OpenType features on (an OBS text source, a chat overlay).
+  Proportional figures (`pnum`, or `font-variant-numeric: proportional-nums` in
+  CSS) are the same drawings spaced from their ink like letters and kerned, for
+  years, prices and codes like `S01E04` or `1080p` in running text; `tnum`
+  switches back.
+- **Built for compressed video.** Tested by rendering every letter and figure
+  over moving footage, encoding it as a 480p, 1 Mbit/s H.264 stream and reading
+  it back: the i and j dots keep about a quarter of the x-height of white over
+  the stem (a sixth at Black) so they don't smear into an l, and the l has a
+  long tail that tells it from I. For overlays and chat use 700 or heavier; at
+  480p, 800 and 900 read best.
 - **ExtraBold and Black** are not just thicker strokes. Above Bold the horizontals
   and curves thin relative to the stems, joins are notched deeper, letters and
   figures widen, sidebearings tighten more slowly, dots and accents grow less than
@@ -97,7 +106,10 @@ their own shapes.
 - **Squircle bowls** (superellipse tension 0.62 vs 0.55 for a circle) and **round
   terminals** everywhere.
 - **Disambiguation:** slab-footed `i`, tailed `l`, flagged `1`, open `rn`/`m`,
-  and a signature **play-button zero**.
+  and a signature **play-button zero**. For compressed video, B and D have square
+  corners at the stem (so B isn't 8), D has a straight right side (so it isn't
+  O), the 7's stroke lands well left of centre (so it isn't T) and the 2's hook
+  hangs low (so it isn't Z).
 
 ## Variable fonts
 
@@ -116,7 +128,7 @@ FFWD Sans advance widths change with weight, through HVAR.
 | `calt` (on by default) | ✓ | ✓ | Colon between figures centres on figure height (`00:42:17`, `16:9`) |
 | `calt` | | ✓ | `x` between two numbers of 2+ digits becomes a figure-height × (`1920x1080`); `0x1F` is untouched |
 | `kern` | ✓ | | Pair kerning |
-| `tnum` / `pnum` | ✓ | | Tabular figures / back to proportional (the default) |
+| `pnum` / `tnum` | ✓ | | Proportional figures / back to tabular (the default) |
 | `ccmp`, `mark` | ✓ | | Combining accents (U+0300–0312, 0326–0328) attach to any letter; capital forms after capitals, dotless i and j under an accent |
 | `ss01`, `zero` | ✓ | ✓ | Slashed zero |
 | `ss02` | | ✓ | Dotted zero |
@@ -133,9 +145,9 @@ FFWD Sans advance widths change with weight, through HVAR.
   (monotonic, with tonos) and GF Cyrillic Core (Russian, Ukrainian, Belarusian,
   Serbian, Macedonian, Bulgarian, Kazakh and more). Greek and Cyrillic letters
   that look like Latin ones share their glyphs; lowercase Cyrillic follows the
-  capitals' shapes.
+  capitals' shapes. The marks streams and overlays use: ✓ ✔ ✕ ✗ ✘ ♥ ★ ⏱.
 - **Mono:** every character of FFWD Sans, plus media controls (U+23E9–23FA,
-  ▶ ◀ ▲ ▼), ● ○ ■ □, ✓ ✕, light and rounded box drawing, and the full
+  ▶ ◀ ▲ ▼), ● ○ ■ □, light and rounded box drawing, and the full
   block-elements range (U+2580–259F) for progress bars. Combining accents are
   zero-width and sit over the preceding cell.
 

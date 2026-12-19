@@ -636,6 +636,7 @@ def b_bowls(g, d, ym, x_top, x_bot):
 def B(g, d):
     g.line((d.Cl, d.C), (d.Cl, d.B))
     b_bowls(g, d, d.B + (d.C - d.B) * 0.53, d.Cr - 25, d.Cr + 5)
+    square_back(g, d, d.Cl, d.C, d.B)
 
 
 @glyph("C", 0x43)
@@ -643,15 +644,27 @@ def C(g, d):
     g.pen().arc(300, d.ccy, (d.Or - d.Ol) / 2, d.cry, 0.40, 3.60)
 
 
+def square_back(g, d, x, *ys):
+    """Square outer corners where a bowl meets the stem (B, D): round, they let a
+    small B blur into 8 and D into O on a compressed stream."""
+    h = d.sw / 2
+    for y in ys:
+        g.rect(x - h, y - h, x + h, y + h)
+
+
 def d_shape(g, d, x0):
-    rx = (d.Or - x0) * 0.6
+    # a straight right side between two corner curves, so the D stays a D, not an O
+    r = (d.C - d.B) * 0.34
+    rx = min(r * 1.1, (d.Or - x0) * 0.55)
     xd = d.Or - rx
-    g.pen().M(x0, d.C).L(xd, d.C).arc(xd, d.ccy, rx, (d.C - d.B) / 2, 1, -1).L(x0, d.B).Z()
+    (g.pen().M(x0, d.C).L(xd, d.C).arc(xd, d.C - r, rx, r, 1, 0).L(d.Or, d.B + r)
+     .arc(xd, d.B + r, rx, r, 0, -1).L(x0, d.B).Z())
 
 
 @glyph("D", 0x44)
 def D_(g, d):
     d_shape(g, d, d.Cl)
+    square_back(g, d, d.Cl, d.C, d.B)
 
 
 @glyph("E", 0x45)
@@ -838,7 +851,8 @@ def one(g, d):
 def two(g, d):
     rx = digit_rx(d)
     ry = (d.C - d.B) * 0.29
-    g.pen().arc(300, d.C + d.o - ry, rx, ry, 1.74, -0.45).L(d.dl, d.B).L(d.dr + 8, d.B)
+    # the hook hangs low on the left, so the round top reads apart from Z's corner
+    g.pen().arc(300, d.C + d.o - ry, rx, ry, 1.98, -0.45).L(d.dl, d.B).L(d.dr + 8, d.B)
 
 
 @glyph("three", 0x33)
@@ -888,7 +902,8 @@ def six(g, d):
 
 @glyph("seven", 0x37)
 def seven(g, d):
-    g.line((d.dl, d.C), (d.dr + 6, d.C), (255, d.B))
+    # the stroke lands well left of centre, so a small 7 never stands up like a T
+    g.line((d.dl, d.C), (d.dr + 6, d.C), (212, d.B))
 
 
 @glyph("eight", 0x38)
@@ -1266,6 +1281,7 @@ def germandbls(g, d):
 @glyph("Eth", 0xD0)
 def Eth(g, d):
     d_shape(g, d, d.Cl + 10); g.line((d.Cl - 50, d.ccy), (d.Cl + 140, d.ccy))
+    square_back(g, d, d.Cl + 10, d.C, d.B)
 
 
 @glyph("eth", 0xF0)
@@ -1664,14 +1680,59 @@ def arrowboth(g, d):
     g.line((400, d.MA + 130), (530, d.MA), (400, d.MA - 130))
 
 
-@glyph("uni2713", 0x2713)
+@glyph("uni2713", 0x2713, 0x2714)
 def check(g, d):
     g.line((95, 330), (235, 160), (505, 620))
 
 
-@glyph("uni2715", 0x2715)
+@glyph("uni2715", 0x2715, 0x2716, 0x2717, 0x2718)
 def cross(g, d):
     g.line((130, 520), (470, 180)); g.line((130, 180), (470, 520))
+
+
+@glyph("uni2605", 0x2605)
+def star(g, d):
+    R, r = 270, 270 * 0.40
+    pts = []
+    for k_ in range(10):
+        a = math.radians(90 + 36 * k_)
+        rr = R if k_ % 2 == 0 else r
+        pts.append((300 + rr * math.cos(a), IC - 20 + rr * math.sin(a)))
+    p = g.fpen().M(*pts[-1])
+    for q in pts[::-1][1:]:
+        p.L(*q)
+    p.Z()
+    p = g.pen(30).M(*pts[0])
+    for q in pts[1:]:
+        p.L(*q)
+    p.Z()
+
+
+@glyph("uni2665", 0x2665, 0x2764)
+def heart(g, d):
+    r, a = 140, 100
+    c = math.sqrt(0.5)
+    x, y = 300, IC + 80
+    g.dot(x - a, y, r); g.dot(x + a, y, r)
+    pts = [(x - a - r * c, y - r * c), (x, y - r * c - (a + r * c)), (x + a + r * c, y - r * c),
+           (x + a, y + 4), (x - a, y + 4)]
+    p = g.fpen().M(*pts[0])
+    for q in pts[1:]:
+        p.L(*q)
+    p.Z()
+
+
+@glyph("uni23F1", 0x23F1)
+def stopwatch(g, d):
+    R, cy = 230, IC - 40
+    wr = min(d.sw, 96)          # the face stays open in the heavy weights
+    g.ell(300, cy, R, R, w=wr, k=KC)
+    wc = wr * 0.9
+    top = cy + R + wr * 0.5 + 40 + wc / 2
+    g.line((300, cy + R), (300, top), w=wr * 0.8, cap="butt")
+    g.line((300 - 70, top), (300 + 70, top), w=wc)
+    wh = wr * 0.8
+    g.line((300, cy), (300, cy + R - wr / 2 - 56 - wh / 2), w=wh)
 
 
 # ===================================================== extended coverage ====

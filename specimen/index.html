@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FFWD</title>
-<meta name="claude:search" content="Type specimen for FFWD, a type family for video streaming: FFWD Sans, with italics, for titles, menus and subtitles, and FFWD Mono for timecodes, codes and stats overlays. It opens on a mock video player set in both, followed by a live type tester with family, weight, size and OpenType feature controls (including tabular figures), design notes for each typeface and the full character sets. Also called a font specimen or typeface showcase.">
+<meta name="claude:search" content="Type specimen for FFWD, a type family for video streaming: FFWD Sans, with italics, for titles, menus and subtitles, and FFWD Mono for timecodes, codes and stats overlays. It opens on a mock video player set in both, followed by a live type tester with family, weight, size and OpenType feature controls (including proportional figures), design notes for each typeface and the full character sets. Also called a font specimen or typeface showcase.">
 <style>
-@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=52298bfb) format("woff2");font-weight:300 700}
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=a2fa2065) format("woff2");font-weight:300 900}
-@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=7a5e26c7) format("woff2");font-weight:300 900;font-style:italic}
+@font-face{font-family:"FFWD Mono";src:url(fonts/FFWDMono-VF.woff2?v=e45a4b4e) format("woff2");font-weight:300 700}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-VF.woff2?v=c156f62f) format("woff2");font-weight:300 900}
+@font-face{font-family:"FFWD Sans";src:url(fonts/FFWDSans-Italic-VF.woff2?v=f57202a6) format("woff2");font-weight:300 900;font-style:italic}
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f3ef,#111215);--ink:light-dark(#121316,#f1f0ec);
   --muted:light-dark(#5a5c63,#a4a6ae);--line:light-dark(#d9d7cf,#2b2d33);
@@ -156,7 +156,7 @@ buffer 12.3s · dropped 0</pre>
       <label><input type="checkbox" id="tt-calt" checked> Timecode contextuals</label>
       <label><input type="checkbox" id="tt-ss01"> Slashed zero</label>
       <label id="tt-ss02l"><input type="checkbox" id="tt-ss02"> Dotted zero</label>
-      <label id="tt-tnuml"><input type="checkbox" id="tt-tnum"> Tabular figures</label>
+      <label id="tt-tnuml"><input type="checkbox" id="tt-tnum"> Proportional figures</label>
       <label id="tt-itall"><input type="checkbox" id="tt-ital"> Italic</label>
       <label><input type="checkbox" id="tt-video" checked> On video</label>
     </div>
@@ -175,8 +175,8 @@ Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ �
     <div class="feat"><div class="s">a c e s g</div><h3>Open apertures</h3><p>Wide openings on a, c, e, s and the single-storey g keep letters apart when a stream softens the picture or the screen is across the room.</p></div>
     <div class="feat"><div class="s">x <span class="muted">vs</span> X</div><h3>Generous x-height</h3><p>512 against a 700 cap height. Lowercase titles and subtitles stay large without the face feeling crowded.</p></div>
     <div class="feat"><div class="s">Il1 O0 rn m</div><h3>No look-alikes</h3><p>Tailed l, flagged 1, a narrower zero than the O and an open rn that never reads as m. Names and codes read without guessing.</p></div>
-    <div class="feat"><div class="s"><span class="off">00:42:17</span> <span class="acc">→</span> 00:42:17</div><h3>Steady clocks</h3><p>A colon between figures rises to the middle of the figure height. Turn on tnum (<code>font-variant-numeric: tabular-nums</code>) for running clocks and counters: every figure then takes one width, so nothing jitters.</p></div>
-    <div class="feat"><div class="s"><span style="font-feature-settings:'tnum'">1971</span> <span class="acc">→</span> 1971</div><h3>Proportional figures</h3><p>Figures are proportional by default, spaced and kerned like letters: the 1 narrows, 74 and 7. close up, and T4 tucks in. Tabular figures (tnum) are never kerned, so columns line up.</p></div>
+    <div class="feat"><div class="s"><span class="off">00:42:17</span> <span class="acc">→</span> 00:42:17</div><h3>Steady clocks</h3><p>A colon between figures rises to the middle of the figure height, and figures are tabular by default: every one takes the same width, so running clocks and counters never jitter, even where OpenType features can't be turned on.</p></div>
+    <div class="feat"><div class="s">1971 <span class="acc">→</span> <span style="font-feature-settings:'pnum'">1971</span></div><h3>Proportional figures</h3><p>Turn on pnum (<code>font-variant-numeric: proportional-nums</code>) for running text: figures are then spaced and kerned like letters, the 1 narrows, 74 and 7. close up, and T4 tucks in. The tabular default is never kerned, so columns line up.</p></div>
     <div class="feat"><div class="s"><i>a e f k</i> <span class="muted">vs</span> a e f k</div><h3>An italic of its own</h3><p>Slanted 9°, with written forms where it matters: a single-storey a, an e with a rising bar, an f that drops below the baseline and a looped k. Spaced and kerned again from the slanted shapes. Four weights and a variable font of its own, linked to the upright as one family.</p></div>
     <div class="feat"><div class="s">Åå Øø Ææ Ðð Þþ</div><h3>Every Latin accent</h3><p>Danish, Faroese, Finnish, Icelandic, Norwegian and Swedish, with Northern Sami Ŋŋ Đđ Ŧŧ and the Baltic and Central European languages of Latin Extended-A.</p></div>
     <div class="feat"><div class="s">Ħħ ẞ Əə Ĉĉ Ŵŵ</div><h3>And beyond</h3><p>All of Latin Extended-A and GF Latin Core: Esperanto, Maltese, Welsh, Dutch Ĳĳ, Catalan Ŀŀ, Romanian and Azerbaijani. Combining accents attach to any letter for the rest, such as Guarani g̃.</p></div>
@@ -224,7 +224,7 @@ Tiếng Việt · Ψυχή · Съешь ещё этих булок · ₹ ₺ �
       <li>Three variable fonts, <code>FFWDSans[wght]</code>, <code>FFWDSans-Italic[wght]</code> and <code>FFWDMono[wght]</code>, as <code>.ttf</code> and <code>.woff2</code> in <code>ffwd/fonts/variable/</code>. Weight axis 300–900 for Sans (Light, Regular, Medium, Bold, ExtraBold, Black) and 300–700 for Mono.</li>
       <li>Static, autohinted TTF and WOFF2 for each named weight, and for each FFWD Sans italic, are in <code>fonts/ttf/</code> and <code>fonts/woff2/</code>, for platforms without variable-font support.</li>
       <li>FFWD Mono: every glyph is 600 units wide at every weight, and the font is flagged as monospaced, so terminals and editors list it.</li>
-      <li>Features: <code>calt</code> on by default in both (timecode colon; in Mono also the resolution ×); <code>ss01</code> and <code>zero</code> slashed zero; <code>ss02</code> dotted zero (Mono); <code>kern</code>, <code>mark</code> for combining accents, and <code>tnum</code> tabular figures (Sans; figures are proportional by default).</li>
+      <li>Features: <code>calt</code> on by default in both (timecode colon; in Mono also the resolution ×); <code>ss01</code> and <code>zero</code> slashed zero; <code>ss02</code> dotted zero (Mono); <code>kern</code>, <code>mark</code> for combining accents, and <code>pnum</code> proportional figures (Sans; figures are tabular by default).</li>
       <li>The fonts are generated from code: <code>sans.py</code> and <code>build.py</code> make the static weights and <code>vf.py</code> the variable fonts, from the same glyph source.</li>
       <li>Version 0.100: a first release. The variable fonts are unhinted; none has been tested on set-top boxes or TV platforms yet.</li>
     </ul>
@@ -298,7 +298,7 @@ body, .subtitle { font-family: "FFWD Sans", sans-serif; }
     const f = [`"calt" ${$('tt-calt').checked ? 1 : 0}`];
     if ($('tt-ss01').checked) f.push('"ss01"');
     if (mono && $('tt-ss02').checked) f.push('"ss02"');
-    if (!mono && $('tt-tnum').checked) f.push('"tnum"');
+    if (!mono && $('tt-tnum').checked) f.push('"pnum"');
     ta.style.fontFeatureSettings = f.join(',');
     $('tester').classList.toggle('video', $('tt-video').checked);
     ta.style.height = 'auto';

@@ -598,7 +598,15 @@ def dotlessi(g, d):
 
 
 def idot(g, d, x):
-    dot(g, x, ASC - d.rd, d.rd)
+    # the i and j dot keeps a clear gap over the stem at every weight, so on a
+    # compressed stream the two never smear into one bar (i read as l): from
+    # Regular on the dot rises a little above the ascender and grows more slowly
+    # than the stem, holding about a quarter of the x-height of white at Regular
+    # and still a sixth at Black
+    lift = 0.35 * max(0.0, d.sw - 76)
+    gap = 124 + max(0.0, 76 - d.sw) - 0.5 * max(0.0, d.sw - 76)
+    r = min(d.rd, (ASC + lift - XH - gap) / 2)
+    dot(g, x, ASC + lift - r, r)
 
 
 @glyph("i", 0x69, sp="HH")
@@ -625,12 +633,13 @@ def j(g, d):
 
 @glyph("l", 0x6C, sp="HC")
 def l(g, d):
+    # a long, open tail: at a few pixels on a stream it is all that tells l from I
     s = d.s
-    ry = d.gw(112, 0.3)
-    rx = d.gw(104, 0.7)
+    ry = d.gw(120, 0.3)
+    rx = d.gw(150, 0.7)
     cy = ry - OV
     stem(g, d, 0, cy, s, ASC)
-    band(g, rx, cy, rx, ry, 2, 3.44, d.tc, d.tc, s, d.tc)
+    band(g, rx, cy, rx, ry, 2, 3.5, d.tc, d.tc, s, d.tc)
     g.anchor = s / 2
 
 
@@ -2946,6 +2955,75 @@ def blackcircle(g, d):
     dot(g, 320, MA, 320)
 
 
+# ------------------------------------------------------------- stream marks
+# The marks streams and overlays use: ✓ and ✗ for polls and goals, ♥ and ★ for
+# follows and subs, ⏱ for timers. Sharp like the shapes above, on the maths axis.
+def polyline(g, pts, t):
+    """An open stroke t thick through pts, mitred at the joints, butt ends."""
+    h = t / 2
+    us = [unit((b[0] - a[0], b[1] - a[1])) for a, b in zip(pts, pts[1:])]
+    ns = [(-u_[1], u_[0]) for u_ in us]
+    side = []
+    for sg in (1, -1):
+        out = [(pts[0][0] + sg * h * ns[0][0], pts[0][1] + sg * h * ns[0][1])]
+        for k_ in range(1, len(pts) - 1):
+            m_ = unit((ns[k_ - 1][0] + ns[k_][0], ns[k_ - 1][1] + ns[k_][1]))
+            q = h / (m_[0] * ns[k_][0] + m_[1] * ns[k_][1])
+            out.append((pts[k_][0] + sg * q * m_[0], pts[k_][1] + sg * q * m_[1]))
+        out.append((pts[-1][0] + sg * h * ns[-1][0], pts[-1][1] + sg * h * ns[-1][1]))
+        side.append(out)
+    poly(g, side[0] + side[1][::-1])
+
+
+def check_mark(g, d):
+    polyline(g, [(30, MA + 40), (230, MA - 190), (630, MA + 300)], d.s * 1.1 + 10)
+
+
+def x_mark(g, d):
+    t = d.s * 1.1 + 10
+    for p0, p1 in (((60, MA - 260), (580, MA + 260)), ((60, MA + 260), (580, MA - 260))):
+        u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
+        diag(g, p0, p1, t, nn, nn)
+
+
+def star(g, d):
+    R, r = 340, 340 * 0.40
+    pts = []
+    for k_ in range(10):
+        a = math.radians(90 + 36 * k_)
+        rr = R if k_ % 2 == 0 else r
+        pts.append((340 + rr * math.cos(a), MA - 20 + rr * math.sin(a)))
+    poly(g, pts)
+
+
+def heart(g, d):
+    r, a = 180, 130
+    c = math.sqrt(0.5)
+    x, y = 310, MA + 102
+    dot(g, x - a, y, r); dot(g, x + a, y, r)
+    poly(g, [(x - a - r * c, y - r * c), (x - a, y + 4), (x + a, y + 4), (x + a + r * c, y - r * c),
+             (x, y - r * c - (a + r * c))])
+
+
+def stopwatch(g, d):
+    t = min(d.s * 0.86, 104)    # the face stays open in the heavy weights
+    R, cx, cy = 270, 300, MA - 40
+    ring(g, cx, cy, R, R, t, t, k=KD)
+    stem_t = t
+    rect(g, cx - stem_t / 2, cy + R - t / 2, cx + stem_t / 2, cy + R + 70)
+    rect(g, cx - 110, cy + R + 70, cx + 110, cy + R + 70 + d.t)
+    hand = R - t - 56
+    ht = t * 0.8
+    rect(g, cx - ht / 2, cy - ht / 2, cx + ht / 2, cy + hand)
+
+
+geo(uname(0x2713), [0x2713, 0x2714], check_mark)
+geo(uname(0x2715), [0x2715, 0x2716, 0x2717, 0x2718], x_mark)
+geo(uname(0x2605), [0x2605], star)
+geo(uname(0x2665), [0x2665, 0x2764], heart)
+geo(uname(0x23F1), [0x23F1], stopwatch)
+
+
 # ---------------------------------------------------------- media controls
 # The player keys, as in FFWD Mono, but drawn with the same sharp corners as
 # the geometric shapes above and centred on the maths axis. The bars thicken
@@ -3991,13 +4069,17 @@ def _register_marks():
 _register_marks()
 
 # ------------------------------------------------------------------ figures --
-# The default figures are proportional: spaced from their ink like letters, and
-# kerned. The tabular figures (.tf, through tnum) are the same drawings centred
-# on one fixed width, for clocks, counters and columns; they are never kerned.
+# The default figures are tabular: every one centred on one fixed width, so
+# clocks, counters, scores and timecodes never jitter, also where an app (an OBS
+# text source, a chat overlay) can't turn OpenType features on. They are never
+# kerned. The proportional figures (.pf, through pnum) are the same drawings
+# spaced from their ink like letters, and kerned, for years and numbers in text.
 # Regular left/right sidebearings of the proportional figures, scaled with weight
 # like the letter classes.
 FIGS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "zero.slash"]
 FIGSET = set(FIGS)
+PFIGS = [f + ".pf" for f in FIGS]
+PFIGSET = set(PFIGS)
 PNUM_SB = {"zero": (48, 48), "one": (54, 72), "two": (40, 40), "three": (34, 46), "four": (24, 44),
            "five": (52, 44), "six": (48, 42), "seven": (36, 22), "eight": (46, 46), "nine": (42, 48),
            "zero.slash": (48, 48)}
@@ -4009,17 +4091,12 @@ PNUM_KIND = {"zero": "OO", "one": "HH", "two": "AA", "three": "CO", "four": "AA"
              "six": "OC", "seven": "HT", "eight": "OO", "nine": "CO", "zero.slash": "OO"}
 
 
-def _register_tnum():
+def _register_figs():
     for base in FIGS:
-        SPACE[base] = PNUM_KIND[base]
-
-        def fn(g, d, base=base):
-            REG[base](g, d)
-            g.tab = TAB(d)
-        register(base + ".tf", [], fn, "FF")
+        register(base + ".pf", [], REG[base], PNUM_KIND[base])
 
 
-_register_tnum()
+_register_figs()
 
 
 # ================================================================ BUILD ====
@@ -4080,9 +4157,9 @@ def make(name, sw):
     nsp = getattr(g, "nsp", len(g.items))
     box = getattr(g, "box", None) or ink(g.items[:nsp])
     lsb, rsb = sidebearing(name, 0, sw), sidebearing(name, 1, sw)
-    if name in FIGSET:
-        lsb, rsb = (sb_at(v, sw) for v in PNUM_SB[name])
-    tab = getattr(g, "tab", None)
+    if name in PFIGSET:
+        lsb, rsb = (sb_at(v, sw) for v in PNUM_SB[name[:-3]])
+    tab = TAB(d) if name in FIGSET else getattr(g, "tab", None)
     if tab:
         adv = tab
         shift = round((adv - (box[1] - box[0])) / 2 - box[0] + getattr(g, "tabshift", 0))
@@ -4103,8 +4180,8 @@ FEA_BASE = """
 languagesystem DFLT dflt;
 languagesystem latn dflt;
 
-@FIG_P = [zero one two three four five six seven eight nine zero.slash];
-@FIG_T = [zero.tf one.tf two.tf three.tf four.tf five.tf six.tf seven.tf eight.tf nine.tf zero.slash.tf];
+@FIG_T = [zero one two three four five six seven eight nine zero.slash];
+@FIG_P = [zero.pf one.pf two.pf three.pf four.pf five.pf six.pf seven.pf eight.pf nine.pf zero.slash.pf];
 @DIGIT = [@FIG_P @FIG_T];
 
 feature calt {
@@ -4114,17 +4191,17 @@ feature calt {
 
 feature zero {
     sub zero by zero.slash;
-    sub zero.tf by zero.slash.tf;
+    sub zero.pf by zero.slash.pf;
 } zero;
 
 feature ss01 {
     featureNames { name "Slashed zero"; };
     sub zero by zero.slash;
-    sub zero.tf by zero.slash.tf;
+    sub zero.pf by zero.slash.pf;
 } ss01;
 
-# figures are proportional by default, spaced and kerned like letters;
-# tnum gives equal widths for clocks, counters and columns
+# figures are tabular by default, one width for clocks, counters and columns;
+# pnum gives proportional figures, spaced and kerned like letters
 feature tnum {
     sub @FIG_P by @FIG_T;
 } tnum;
@@ -4232,9 +4309,9 @@ def compute_kerning():
     """Pair kerning from the Regular outlines of every glyph (accents included):
     how much more open a pair is than the reference straight pair of its case,
     closed by 45 percent, and never closer than a minimum gap anywhere."""
-    # proportional figures are kerned; tabular figures never, so they keep their width
+    # proportional figures are kerned; tabular figures (the default) never, so they keep their width
     names = (list(KERN_BASES) + [n_ for n_, b_ in BASE_OF.items() if b_ in KERN_BASES] + ["i", "j"]
-             + FIGS + ["colon.tc"])
+             + PFIGS + ["colon.tc"])
     names = list(dict.fromkeys(names))
     info = {}
     for nm in names:
@@ -4282,7 +4359,7 @@ def compute_kerning():
             avg, (gap_real, gap_near) = m_
             ca, cb = case_of(a), case_of(b)
             r_ = ref["upper"] if ca == cb == "upper" else ref["lower"] if ca == cb == "lower" else ref["mixed"]
-            if a in FIGSET and b in FIGSET:
+            if a in PFIGSET and b in PFIGSET:
                 # figure next to figure: gentler, and more white kept, so
                 # numbers stay even and the 1 never crowds its neighbour
                 k_ = 0.30 * (r_ - avg)
