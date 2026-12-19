@@ -28,7 +28,7 @@ WEB = {"FFWDSans[wght].woff2": "FFWDSans-VF.woff2",
        "FFWDSans-Italic[wght].woff2": "FFWDSans-Italic-VF.woff2",
        "FFWDMono[wght].woff2": "FFWDMono-VF.woff2"}
 
-READ_ME = """FFWD: a type family for video streaming. Version 0.100.
+READ_ME = """FFWD: a type family for video streaming. Version 1.000.
 https://ffwd.oknice.dev
 
 variable/  FFWD Sans and FFWD Sans Italic, weight 300-900, and FFWD Mono,

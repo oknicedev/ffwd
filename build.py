@@ -34,7 +34,7 @@ LINE_ASC = 960       # hhea / typo / block elements top
 LINE_DESC = -260     # hhea / typo / block elements bottom
 K = 0.62             # squircle tension (a true circle is 0.5523)
 KC = 0.5523
-VERSION = "0.100"
+VERSION = "1.000"
 FAMILY = "FFWD Mono"
 
 WEIGHTS = [  # style, usWeightClass, stroke width, panose weight
