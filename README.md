@@ -45,7 +45,7 @@ their own shapes.
 - **Metrics.** 1000 UPM, cap height 700, x-height 512, ascender 742, descender
   −200, line height 1200 (950 / −250). Proportional widths.
 - **Readability.** Open apertures on a, c, e and s, a single-storey g, tailed l,
-  flagged 1, a narrower zero than the O, and an open rn that never reads as m.
+  flagged 1 and a narrower zero than the O.
 - **Spacing.** Side bearings come from the measured ink of each glyph and its
   spacing class (straight, round, diagonal and so on), scaled with weight.
 - **Kerning.** Computed from the Regular outlines. For every pair with an open
@@ -105,7 +105,7 @@ their own shapes.
   x-height 528, ascender 760, descender −210, line height 1220 (960 / −260).
 - **Squircle bowls** (superellipse tension 0.62 vs 0.55 for a circle) and **round
   terminals** everywhere.
-- **Disambiguation:** slab-footed `i`, tailed `l`, flagged `1`, open `rn`/`m`,
+- **Disambiguation:** slab-footed `i`, tailed `l`, flagged `1`
   and a signature **play-button zero**. For compressed video, B and D have square
   corners at the stem (so B isn't 8), D has a straight right side (so it isn't
   O), the 7's stroke lands well left of centre (so it isn't T) and the 2's hook
