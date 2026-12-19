@@ -1717,8 +1717,13 @@ def daggerdbl(g, d):
 @glyph("section", 0xA7, sp="AA")
 def section(g, d):
     W = d.gw(420, 1.0)
-    s_curve(g, d, 0, W, CAP * 0.24, CAP + OV, rxf=0.95, spine=d.s * 0.9)
-    s_curve(g, d, 0, W, -OV - 100, CAP * 0.76 - 100, rxf=0.95, spine=d.s * 0.9)
+
+    def sk(g_, d_):
+        s_curve(g_, d_, 0, W, CAP * 0.24, CAP + OV, rxf=0.95, spine=d_.s * 0.9)
+        s_curve(g_, d_, 0, W, -OV - 100, CAP * 0.76 - 100, rxf=0.95, spine=d_.s * 0.9)
+    # the two interlocking S's get lighter past Regular: at full weight their counters closed
+    # into a blot from Bold on
+    small(g, d, sk, 1, 0, 0, 1 - 0.2 * min(1, max(0, (d.sw - 76) / 46)))
 
 
 @glyph("paragraph", 0xB6, sp="HH")
@@ -1991,6 +1996,9 @@ def stacked(g, d, kind, cx, case, base):
     else:                                   # breve
         dx, dy, k_ = 0, 76 * sc + acc_t(d) * 0.4 + d.gw(28, 0.2), 0.92
     xform(g, lambda x_, y_: (cx + dx + (x_ - cx) * k_, y0 + dy + (y_ - y0) * k_), st, ws=k_)
+    # then clear of the first: placed by numbers alone the two came within a few units
+    ux = 0 if dx == 0 else (0.5 if dx > 0 else -0.5)
+    M.keep_clear(g, st, 0.22 * d.s + 12, ux, math.sqrt(1 - ux * ux), step=2)
 
 
 def horn(g, d, x, y):
@@ -2011,7 +2019,8 @@ def acc_x(g, d, base, kind, bx):
     if cx is None:
         cx = (bx[0] + bx[1]) / 2
     if kind == "ogonek":
-        cx = bx[1] - (d.gw(90, 0.5) if base in ("e", "E") else d.s * 0.45)
+        # e: under the flatter part of its bowl, where the ogonek can run well into it
+        cx = bx[1] - (d.gw(130, 0.5) if base == "e" else d.gw(90, 0.5) if base == "E" else d.s * 0.45)
         if base in ("U",):
             cx = (bx[0] + bx[1]) / 2 + 40
     return cx
@@ -2771,7 +2780,11 @@ def tilde_sk(g, d, W, y):
 @mth
 def approxequal(g, d):
     W, gap = mathw(d), d.gw(150, 0.6) + 64 * d.hv     # more air past Bold: the waves nearly met
-    tilde_sk(g, d, W, MA + gap / 2); tilde_sk(g, d, W, MA - gap / 2)
+    tilde_sk(g, d, W, MA - gap / 2)
+    st = len(g.items)
+    tilde_sk(g, d, W, MA + gap / 2)
+    up = M.keep_clear(g, st, 0.42 * d.s + 8, 0, 1, step=2)    # and never closer than this
+    xform(g, lambda x_, y_: (x_, y_ - up / 2))
 
 
 @glyph("notequal", 0x2260, sp="MM")
@@ -3026,7 +3039,8 @@ def naira(g, d):
     N(g, d)
     W = d.gw(596, 1.2)
     for y in (CAP * 0.38, CAP * 0.62):
-        bar_across(g, d, -d.gw(50, 0.3), W + d.gw(50, 0.3), y, 0.8)
+        bar_across(g, d, -d.gw(50, 0.3), W + d.gw(50, 0.3), y, 0.8 - 0.24 * d.hv)   # lighter past Bold: the bars crowded out the counters
+        M.nudge_off_holes(g, len(g.items) - 1, 0.3 * d.s * d.s)   # off crotch tips: they made pinholes
 
 
 @cur(uname(0x20A8), 0x20A8, "HA")
@@ -3040,7 +3054,8 @@ def won(g, d):
     W_(g, d)
     W = d.gw(920, 2.8)
     for y in (CAP * 0.38, CAP * 0.62):
-        bar_across(g, d, -d.gw(30, 0.3), W + d.gw(30, 0.3), y, 0.8)
+        bar_across(g, d, -d.gw(30, 0.3), W + d.gw(30, 0.3), y, 0.8 - 0.24 * d.hv)   # lighter past Bold: the bars crowded out the counters
+        M.nudge_off_holes(g, len(g.items) - 1, 0.3 * d.s * d.s)   # off crotch tips: they made pinholes
 
 
 @cur(uname(0x20AA), 0x20AA, "HH")
@@ -3069,6 +3084,7 @@ def dong(g, d):
 def kip(g, d):
     K(g, d)
     bar_across(g, d, -d.gw(60, 0.3), d.gw(548, 1.4) * 0.52, CAP * 0.5, 0.8)
+    M.nudge_off_holes(g, len(g.items) - 1, 0.3 * d.s * d.s)   # off the junction: it made a pinhole
 
 
 @cur(uname(0x20AE), 0x20AE, "TT")
@@ -4443,13 +4459,27 @@ def k_italic(g, d):
     cyl = yb + ryl
     rxl = (W - d.gw(30, 0.2) - s * 0.5) / 2
     cxl = s * 0.5 + rxl
-    band(g, cxl, cyl, rxl, ryl, 2, -1.45, d.so, d.tc, s, d.tc)
+    o_, i_ = band(g, cxl, cyl, rxl, ryl, 2, -1.45, d.so, d.tc, s, d.tc)
     p0 = (cxl - rxl * 0.18, yb + d.tc * 0.5)
     xr = W
     for _ in range(5):
         hl = hx_of(d.td, xr - p0[0], p0[1])
         xr = W - hl
     diag(g, p0, (xr, 0), d.td, HZ, HZ)
+    # once the loop's foot reaches into the stem (Bold on) the corner between the stem, the
+    # foot's end and the top of the leg pinched off a pinhole (Bold) or a notch: filled.
+    # Lighter, where the foot stops short of the stem, the triangle is empty.
+    P, Q = pt(*o_[:4], -1.45, o_[4]), pt(*i_[:4], -1.45, i_[4])
+    Lc, u_ = (p0[0] - hl, p0[1]), unit((xr - p0[0], -p0[1]))     # the leg's left edge
+    if P[0] < s:
+        m = (Q[1] - P[1]) / (Q[0] - P[0])
+        X = (s, P[1] + (s - P[0]) * m)                            # foot's end cut at the stem
+        Z = (s, Lc[1] + (s - Lc[0]) * u_[1] / u_[0])              # leg's edge at the stem
+        k_ = (P[1] - Lc[1] + m * (Lc[0] - P[0])) / (u_[1] - m * u_[0])
+        I_ = (Lc[0] + u_[0] * k_, Lc[1] + u_[1] * k_)            # the two meet
+    else:
+        X = Z = I_ = (s, p0[1])
+    poly(g, [X, I_, Z])
     g.anchor = s / 2
 
 

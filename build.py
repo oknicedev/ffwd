@@ -294,6 +294,36 @@ def keep_clear(g, n0, gap, dx=1.0, dy=0.0, step=3, tries=80):
     return tries * step
 
 
+def small_holes(items, max_area):
+    """Counters of the merged outline smaller than max_area (pinholes)."""
+    out = []
+    for c in _outline_of(items).contours:
+        if not c.clockwise and abs(c.area) < max_area:
+            out.append(c)
+    return out
+
+
+def nudge_off_holes(g, idx, max_area, step=3, reach=60):
+    """Move item idx (a bar) up or down by the least amount, within reach, that leaves
+    the glyph without pinhole counters: where a crotch tip sits just past the bar's
+    edge, the bar cuts off a sliver of counter. Returns the shift."""
+    if not small_holes(g.items, max_area):
+        return 0
+
+    def big():      # the real counters, which must all stay open
+        return sum(1 for c in _outline_of(g.items).contours if not c.clockwise and abs(c.area) >= max_area)
+    want = big()
+    it = g.items[idx]
+    for k in range(1, reach // step + 1):
+        for sg in (-1, 1):
+            dy = sg * k * step
+            it[1].map(lambda x_, y_: (x_, y_ + dy))
+            if not small_holes(g.items, max_area) and big() == want:
+                return dy
+            it[1].map(lambda x_, y_: (x_, y_ - dy))
+    return 0
+
+
 def tt_glyph(path):
     pen = TTGlyphPen(None)
     path.draw(Cu2QuPen(pen, max_err=0.6, reverse_direction=False))
