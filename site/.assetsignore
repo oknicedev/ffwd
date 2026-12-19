@@ -1,6 +1,7 @@
-# site sources that must not be served: index.html, og.jpg, FFWD.zip, morph.json, fonts/ and img/ are public
+# site sources that must not be served: index.html, og.jpg, FFWD.zip, morph.json, fonts/, img/ and video/ are public
 .assetsignore
 README.md
 build.mjs
 img/CREDITS.md
+video/CREDITS.md
 .DS_Store

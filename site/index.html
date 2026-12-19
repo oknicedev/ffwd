@@ -93,6 +93,8 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .player{margin-top:clamp(32px,4vw,56px);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 40px 80px -30px #000}
 .screen{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
 .screen svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s}
+.screen.vid video{opacity:1}
 .osd{position:absolute;top:4.5%;left:4%;right:4%;display:flex;justify-content:space-between;gap:12px;font-size:max(13px,1.7cqw);color:#fff}
 .osd b{font-weight:600}
 .sub{position:absolute;left:0;right:0;bottom:8%;padding-inline:7%;text-align:center;font-size:var(--ss,4.2cqw);line-height:1.24;font-weight:var(--sw,500);color:#fff;text-shadow:0 0 .14em #000,0 .05em .12em #000c;opacity:0;transition:opacity .22s}
@@ -701,6 +703,9 @@ footer .foot-text a{color:var(--fg)}
             </g>
           </g>
         </svg>
+        <video id="pvid" muted loop playsinline preload="metadata" poster="video/trails.jpg" aria-hidden="true" tabindex="-1">
+          <source src="video/trails.mp4" type="video/mp4">
+        </video>
         <div class="osd"><span><b>Nordlys</b> · S01E04</span><span class="mono">4K · HDR</span></div>
         <div class="sub" id="sub"></div>
       </div>
@@ -1365,7 +1370,16 @@ $('pp').addEventListener('click', () => {
   $('pp').innerHTML = playing ? pauseSVG : playSVG;
   $('pp').setAttribute('aria-label', playing ? 'Pause the scene' : 'Play the scene');
   document.querySelector('#subtitles .screen').querySelectorAll('.aur,.star,.boat,.glint').forEach(el => { el.style.animationPlayState = playing ? '' : 'paused'; });
+  vidSync();
 });
+const pvid = $('pvid'), pscr = pvid.parentNode;
+let vidSeen = false;
+function vidSync() { if (playing && vidSeen && !document.hidden) pvid.play().catch(() => {}); else pvid.pause(); }
+pvid.addEventListener('loadeddata', () => pscr.classList.add('vid'));
+pvid.addEventListener('error', () => pscr.classList.remove('vid'), true);
+if (reduce) { playing = false; $('pp').innerHTML = playSVG; $('pp').setAttribute('aria-label', 'Play the scene'); }
+function vidVis(v) { if (v === vidSeen) return; vidSeen = v; if (v && pvid.preload !== 'auto') pvid.preload = 'auto'; vidSync(); }
+document.addEventListener('visibilitychange', vidSync);
 $('ssize').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press($('ssize'), b); sub.style.setProperty('--ss', b.dataset.v); });
 $('sw').addEventListener('input', () => { sub.style.setProperty('--sw', $('sw').value); $('swr').textContent = 'wght ' + $('sw').value; });
 
@@ -1625,6 +1639,7 @@ function frame(t) {
   if (vis.has('top') && !reduce) run('hero', () => hero(t, dt));
   if (vis.has('weight')) run('field', () => field(t));
   if (vis.has('morph')) run('morph', () => morph(dt));
+  vidVis(vis.has('subtitles'));
   if (vis.has('subtitles')) run('player', () => player(dt));
   if (vis.has('figures')) run('figs', () => figs(dt));
   if (vis.has('glyphs')) run('glyphs', () => glyphs(dt));

@@ -14,4 +14,4 @@ const html = readFileSync(join(here, "index.html"), "utf8");
 for (const needle of ['href="FFWD.zip"', "oknice<span>.</span>dev", "Urbanist OKN", "https://ffwd.oknice.dev/og.jpg"]) {
   if (!html.includes(needle)) throw new Error(`index.html is missing ${needle}`);
 }
-console.log("site ready: index.html, og.jpg, FFWD.zip, fonts/, img/");
+console.log("site ready: index.html, og.jpg, FFWD.zip, fonts/, img/, video/");
