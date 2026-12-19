@@ -1048,8 +1048,13 @@ def zero(g, d):
 @glyph("zero.slash", sp="FF")
 def zero_slash(g, d):
     W = zero_sk(g, d)
-    p0, p1 = (W * 0.30, CAP * 0.22), (W * 0.70, CAP * 0.78)
-    u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
+    # the slash runs into the oval at every weight: kept inside the counter it stopped a
+    # hairline short of it at Regular and grazed it, leaving slivers, from Bold on
+    cx, cy = W / 2, CAP / 2
+    u_ = unit((W * 0.40, CAP * 0.56)); nn = (-u_[1], u_[0])
+    rx, ry = W / 2 - d.so * 0.45, CAP / 2 + OV - d.tc * 0.45     # into the stroke, short of its outside
+    r_ = 1 / math.hypot(u_[0] / rx, u_[1] / ry)
+    p0, p1 = (cx - u_[0] * r_, cy - u_[1] * r_), (cx + u_[0] * r_, cy + u_[1] * r_)
     diag(g, p0, p1, d.td * 0.86, nn, nn)
 
 
@@ -1413,9 +1418,10 @@ def equal(g, d):
 @mth
 def plusminus(g, d):
     W = mathw(d); t = d.t
-    y = MA + 50
-    rect(g, 0, y - t / 2, W, y + t / 2); rect(g, W / 2 - t / 2, y - W / 2 + 30, W / 2 + t / 2, y + W / 2 - 30)
-    rect(g, 0, y - W / 2 - 40, W, y - W / 2 - 40 + t)
+    hl, gp = W / 2 - 30, 0.5 * t + 14       # the gap under the plus grows with the stroke: a fixed
+    y = MA + 50 + (gp + t - 70) / 2         # one closed up from Bold on; recentred on the math axis
+    rect(g, 0, y - t / 2, W, y + t / 2); rect(g, W / 2 - t / 2, y - hl, W / 2 + t / 2, y + hl)
+    rect(g, 0, y - hl - gp - t, W, y - hl - gp)
 
 
 @glyph("multiply", 0xD7, sp="MM")
@@ -1437,10 +1443,20 @@ def divide(g, d):
     dot(g, W / 2, MA + d.gw(150, 0.5), r); dot(g, W / 2, MA - d.gw(150, 0.5), r)
 
 
-def chevron(g, d, x, y, w, h, t):
-    """< shape: point at (x, y), arms to (x + w, y +- h), ends cut vertically."""
-    diag(g, (x, y), (x + w, y + h), t, VT, VT)
-    diag(g, (x, y), (x + w, y - h), t, VT, VT)
+def chevron(g, d, x, y, w, h, t, miter=False):
+    """< shape: point at (x, y), arms to (x + w, y +- h), ends cut vertically.
+    miter: for steep ones (⟨ ⟩), whose inner corner otherwise cuts the point to half
+    the stroke; the outer corner is mitred and blunted so the point is a full stroke thick."""
+    if not miter:
+        diag(g, (x, y), (x + w, y + h), t, VT, VT)
+        diag(g, (x, y), (x + w, y - h), t, VT, VT)
+        return
+    al = math.atan2(h, w)
+    e, v = t / 2 / math.sin(al), t / 2 / math.cos(al)
+    xc = max(x - e, x + e - t)          # blunt the point to a full stroke across
+    yc = (xc - (x - e)) * math.tan(al)  # half-height of the blunt end
+    poly(g, [(xc, y + yc), (x + w, y + h + v), (x + w, y + h - v), (x + e, y),
+             (x + w, y - h + v), (x + w, y - h - v), (xc, y - yc)])
 
 
 @glyph("less", 0x3C, sp="MM")
@@ -1649,7 +1665,7 @@ def ellipsis(g, d):
 def guil(g, d, x, rev=False):
     st = len(g.items)
     w, h = d.gw(150, 0.4), d.gw(150, 0.2)
-    chevron(g, d, x, XH / 2, w, h, d.td * 0.86)
+    chevron(g, d, x, XH / 2, w, h, d.td * 0.86, miter=True)
     if rev:
         xform(g, lambda x_, y_: (2 * x + w - x_, y_), st)
 
@@ -1797,13 +1813,19 @@ register("threequarters", 0xBE, fraction("three", "four"), "AA")
 @glyph("ordfeminine", 0xAA, sp="AA")
 def ordfeminine(g, d):
     b_ = small(g, d, "a", 0.62, 0, CAP - XH * 0.62, 1.3)
-    rect(g, b_[0], CAP - XH * 0.62 - 110, b_[1], CAP - XH * 0.62 - 110 + d.t * 0.8)
+    ord_rule(g, d, b_, CAP - XH * 0.62)
 
 
 @glyph("ordmasculine", 0xBA, sp="AA")
 def ordmasculine(g, d):
     b_ = small(g, d, "o", 0.62, 0, CAP - XH * 0.62, 1.3)
-    rect(g, b_[0], CAP - XH * 0.62 - 110, b_[1], CAP - XH * 0.62 - 110 + d.t * 0.8)
+    ord_rule(g, d, b_, CAP - XH * 0.62)
+
+
+def ord_rule(g, d, b_, y0, sh=0):
+    """The rule under ª º №: its gap grows with the stroke (a fixed one nearly closed at ExtraBold)."""
+    top = y0 - OV * 0.62 - (0.36 * d.s + 20)
+    rect(g, b_[0] + sh, top - d.t * 0.8, b_[1] + sh, top)
 
 
 @glyph("copyright", 0xA9, sp="OO")
@@ -1904,8 +1926,11 @@ def accent(g, d, kind, cx, case="lower", base=""):
         rect(g, cx - w_ / 2, -70, cx + w_ / 2, 6)
         band(g, cx - 6, -128, 82, 66 + w_ / 2, 1, -1.74, w_, w_ * 0.9)
     elif kind == "ogonek":
-        w_ = t * 0.84
-        band(g, cx, -96, 82, 110, 0.9, 3.52, w_, w_ * 0.9)
+        # the curl grows with its stroke (a fixed one folded shut from Medium on), and its
+        # top runs a good part of the stroke into the letter (it only grazed round bottoms: ę)
+        w_ = t * (0.84 - 0.14 * d.hv)
+        rx, ry = max(82, w_ * 1.15 + 12), max(110, w_ * 1.25 + 30)
+        band(g, cx, w_ * 0.6 - ry, rx, ry, 1.0, 3.52, w_, w_ * 0.9)
     elif kind == "commabelow":
         st = len(g.items)
         comma_sk(g, d, cx, -54 - pdot(d) * 2)
@@ -1923,12 +1948,14 @@ def accent(g, d, kind, cx, case="lower", base=""):
         dot(g, cx - sep, y0 + r, r); dot(g, cx + sep, y0 + r, r)
         accent(g, d, "tonos", cx, case, base)
     elif kind == "hookabove":    # Vietnamese
-        w_ = t * 0.84
-        rx = d.gw(60, 0.3) * (1 if case == "lower" else 0.92)
-        ry = rx * (0.92 if case == "lower" else 0.78)
-        yc = y0 + hgt - ry
+        # the curl grows with its stroke, or its counter closes up from Medium on;
+        # where it outgrows the accent height it rises, keeping a short stem below
+        w_ = t * 0.74
+        rx = max(d.gw(60, 0.3), w_ * 1.5) * (1 if case == "lower" else 0.92)
+        ry = rx * (0.9 if case == "lower" else 0.8)
+        yc = y0 + max(hgt - ry, ry + w_ * 0.36)
         band(g, cx, yc, rx, ry, 1.70, -1, w_, w_ * 0.9)
-        rect(g, cx - w_ / 2, y0, cx + w_ / 2, yc - ry + w_ * 0.8)
+        rect(g, cx - w_ / 2, y0, cx + w_ / 2, yc - ry + w_ * 0.9)   # level with the inside of the curl
     elif kind == "dotbelow":
         dot(g, cx, -d.gw(62, 0.2) - r, r)
     elif kind == "horn":
@@ -2010,14 +2037,20 @@ def composite(base, kind, where=None):
         if kind == "cedilla" and base in ("T", "t"):
             cx = g.anchor
         if kind == "tonoscap":
-            x1 = bx[0] - d.gw(20, 0.2)
-            p0, p1 = (x1 - d.gw(66, 0.2), CAP - d.gw(150, 0.2)), (x1, CAP + 20)
+            # placed by its right edge, clear of the letter: placed by its centre line,
+            # half its stroke landed on the capital's top-left corner
+            t_ = acc_t(d) * 1.02
+            dx_, dy_ = d.gw(66, 0.2), d.gw(150, 0.2) + 20
+            x1 = bx[0] - d.gw(34, 0.3) - t_ / 2 * math.hypot(dx_, dy_) / dy_
+            p0, p1 = (x1 - dx_, CAP + 20 - dy_), (x1, CAP + 20)
             u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
             diag(g, p0, p1, acc_t(d) * 1.02, HZ, nn)
             g.nsp = len(g.items)
             return
         accent(g, d, kind, cx, case, base)
         if kind == "caronalt":
+            # clear of the stem at every weight: at Black it ran within a few units of ľ
+            M.keep_clear(g, n0, 0.28 * d.s + 12)
             g.nsp = len(g.items)
     return fn
 
@@ -2633,7 +2666,7 @@ def numero(g, d):
     b_ = small(g, d, "o", 0.62, 0, y0, 1.3)
     sh = W + d.gw(50, 0.3) - b_[0]
     xform(g, lambda x_, y_: (x_ + sh, y_), st)
-    rect(g, b_[0] + sh, y0 - 110, b_[1] + sh, y0 - 110 + d.t * 0.8)
+    ord_rule(g, d, b_, y0, sh)
 
 
 @letter("Omega", 0x2126, 0x3A9, sp="AA")
@@ -2737,7 +2770,7 @@ def tilde_sk(g, d, W, y):
 @glyph("approxequal", 0x2248, sp="MM")
 @mth
 def approxequal(g, d):
-    W, gap = mathw(d), d.gw(150, 0.6) + 24 * d.hv
+    W, gap = mathw(d), d.gw(150, 0.6) + 64 * d.hv     # more air past Bold: the waves nearly met
     tilde_sk(g, d, W, MA + gap / 2); tilde_sk(g, d, W, MA - gap / 2)
 
 
@@ -2788,7 +2821,7 @@ def circledD(g, d):
 
 @glyph(U_(0x27E8), 0x27E8, sp="PP")
 def angleleft(g, d):
-    chevron(g, d, 0, (PT + PB) / 2, d.gw(190, 0.5), (PT - PB) / 2, d.td * 0.86)
+    chevron(g, d, 0, (PT + PB) / 2, d.gw(190, 0.5), (PT - PB) / 2, d.td * 0.86, miter=True)
 
 
 @glyph(U_(0x27E9), 0x27E9, sp="PP")
@@ -2846,6 +2879,7 @@ def shape(g, pts, t=None):
     poly(g, pts)
     if t:
         (cx, cy), r = incircle(pts)
+        t = min(t, r * 0.58)    # past the incircle the counter turned inside out and filled in
         k_ = (r - t) / r
         inner = [(cx + (x_ - cx) * k_, cy + (y_ - cy) * k_) for x_, y_ in pts]
         p_ = g.cut().M(*inner[0])

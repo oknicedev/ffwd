@@ -273,6 +273,27 @@ def outline(g):
     return acc
 
 
+def _outline_of(items):
+    t = G(None)
+    t.items = items
+    return outline(t)
+
+
+def keep_clear(g, n0, gap, dx=1.0, dy=0.0, step=3, tries=80):
+    """Move the parts drawn after item n0 (an accent) along (dx, dy) until they keep
+    at least `gap` units clear of the parts before it (the letter). Returns the shift."""
+    base = _outline_of(g.items[:n0])
+    fat = pathops.op(base, pathops.Path(), pathops.PathOp.UNION)
+    fat.stroke(2 * gap, CAPS["round"], pathops.LineJoin.ROUND_JOIN, 4)
+    fat.convertConicsToQuads(0.1)
+    fat = pathops.op(fat, base, pathops.PathOp.UNION)
+    for i in range(tries):
+        if pathops.op(fat, _outline_of(g.items[n0:]), pathops.PathOp.INTERSECTION).area < 1:
+            return i * step
+        g.xform(lambda x_, y_: (x_ + dx * step, y_ + dy * step), n0)
+    return tries * step
+
+
 def tt_glyph(path):
     pen = TTGlyphPen(None)
     path.draw(Cu2QuPen(pen, max_err=0.6, reverse_direction=False))
