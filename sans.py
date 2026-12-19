@@ -3025,16 +3025,42 @@ geo(uname(0x23F1), [0x23F1], stopwatch)
 
 
 # ---------------------------------------------------------- media controls
-# The player keys, as in FFWD Mono, but drawn with the same sharp corners as
-# the geometric shapes above and centred on the maths axis. The bars thicken
-# with the weight; the triangles keep their size, like ▶.
+# The player keys, as in FFWD Mono: softly rounded corners, centred on the
+# maths axis. The bars thicken with the weight; the triangles keep their size.
+RK, RB = 34, 26     # corner radius of the triangles and of the bars
+
+
 def rtri(x0, w, h, flip=False, cy=MA):
     pts = [(x0, cy - h / 2), (x0, cy + h / 2), (x0 + w, cy)]
     return [(-x_, y_) for x_, y_ in pts] if flip else pts
 
 
+def rpoly(g, pts, r):
+    """Filled convex polygon with each corner rounded to radius r."""
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1]))
+    if a > 0:
+        pts = pts[::-1]
+    n = len(pts)
+    cs = []
+    for i in range(n):
+        P, A, B = pts[i], pts[i - 1], pts[(i + 1) % n]
+        u1, u2 = unit((A[0] - P[0], A[1] - P[1])), unit((B[0] - P[0], B[1] - P[1]))
+        th = math.acos(max(-1.0, min(1.0, u1[0] * u2[0] + u1[1] * u2[1])))
+        t = r / math.tan(th / 2)                    # from the corner to where the curve starts
+        h = 4 / 3 * math.tan((math.pi - th) / 4) * r  # handle of a circular arc
+        p1, p2 = (P[0] + u1[0] * t, P[1] + u1[1] * t), (P[0] + u2[0] * t, P[1] + u2[1] * t)
+        c1 = (p1[0] - u1[0] * h, p1[1] - u1[1] * h)
+        c2 = (p2[0] - u2[0] * h, p2[1] - u2[1] * h)
+        cs.append((p1, c1, c2, p2))
+    pen = g.fpen().M(*cs[0][3])
+    for i in list(range(1, n)) + [0]:
+        p1, c1, c2, p2 = cs[i]
+        pen.L(*p1).C(*c1, *c2, *p2)
+    pen.Z()
+
+
 def media_bar(g, x0, w, h, cy=MA):
-    rect(g, x0, cy - h / 2, x0 + w, cy + h / 2)
+    rpoly(g, [(x0, cy - h / 2), (x0, cy + h / 2), (x0 + w, cy + h / 2), (x0 + w, cy - h / 2)], min(RB, w * 0.3))
 
 
 def mirror_x(fn):
@@ -3053,13 +3079,13 @@ def pause(g, d):
 
 
 def ffwd_(g, d):
-    poly(g, rtri(0, 330, 480))
-    poly(g, rtri(300, 330, 480))
+    rpoly(g, rtri(0, 330, 480), RK)
+    rpoly(g, rtri(300, 330, 480), RK)
 
 
 def next_(g, d):
-    poly(g, rtri(0, 290, 440))
-    poly(g, rtri(265, 290, 440))
+    rpoly(g, rtri(0, 290, 440), RK)
+    rpoly(g, rtri(265, 290, 440), RK)
     media_bar(g, 555 - 2, d.gw(96, 1.0), 440)
 
 
@@ -3071,7 +3097,7 @@ register(uname(0x23EE), [0x23EE], mirror_x(next_), "AA")
 
 @glyph(uname(0x23EF), 0x23EF, sp="AA")
 def playpause(g, d):
-    poly(g, rtri(0, 330, 480))
+    rpoly(g, rtri(0, 330, 480), RK)
     bw = d.gw(84, 0.8)
     media_bar(g, 400, bw, 480)
     media_bar(g, 400 + bw + 72, bw, 480)
@@ -3081,8 +3107,14 @@ def playpause(g, d):
 def eject(g, d):
     bh = d.gw(120, 1.0)
     lo = MA - 300
-    rect(g, 0, lo, 600, lo + bh)
-    poly(g, [(0, lo + bh + 80), (600, lo + bh + 80), (300, MA + 300)])
+    media_bar(g, 0, 600, bh, lo + bh / 2)
+    rpoly(g, [(0, lo + bh + 80), (600, lo + bh + 80), (300, MA + 300)], RK)
+
+
+# The player's play, stop and arrow keys: the shapes of ▶ ◀ ▲ ▼ ■, rounded.
+for _cp, _a in [(0x23F5, 0), (0x23F4, 180), (0x23F6, 90), (0x23F7, 270)]:
+    register(uname(_cp), [_cp], lambda g, d, a=_a: rpoly(g, tri(BIG * 0.90, BIG, a), RK), "AA")
+register(uname(0x23F9), [0x23F9], lambda g, d: rpoly(g, [(0, MA - 300), (0, MA + 300), (600, MA + 300), (600, MA - 300)], RB + 10), "AA")
 
 
 @glyph(uname(0x25E6), 0x25E6, sp="PP")
@@ -4033,11 +4065,6 @@ for _nm, _cps in [("A", (0x410, 0x391)), ("B", (0x412, 0x392)), ("E", (0x415, 0x
                   ("semicolon", (0x37E,)), ("periodcentered", (0x387,))]:
     also(_nm, *_cps)
 also(U_(0x374), 0x2B9)       # the Greek numeral sign decomposes to the modifier prime
-also(uname(0x25B6), 0x23F5)
-also(uname(0x25C0), 0x23F4)
-also(uname(0x25B2), 0x23F6)
-also(uname(0x25BC), 0x23F7)
-also(uname(0x25A0), 0x23F9)
 also(uname(0x25CF), 0x23FA)
 
 # ------------------------------------------------------- combining marks ---
