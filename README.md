@@ -146,6 +146,9 @@ FFWD Sans advance widths change with weight, through HVAR.
   Serbian, Macedonian, Bulgarian, Kazakh and more). Greek and Cyrillic letters
   that look like Latin ones share their glyphs; lowercase Cyrillic follows the
   capitals' shapes. The marks streams and overlays use: ✓ ✔ ✕ ✗ ✘ ♥ ★ ⏱.
+  App icons, drawn to match the text in every weight: ☆ 🔈 🔉 🔊 🔇 👍 👎 ⚙ 🔍 🔎 ☰ ⋮ ⋯ ⌂ ⓘ ⛶ ⧉ 📺 🔔 👁 ⏻ ↺ ↻ 💬 ⤓.
+  Most of these are emoji by default: they render from FFWD when it is the
+  font in use, not from the system's colour emoji.
 - **Mono:** every character of FFWD Sans, plus media controls (U+23E9–23FA,
   ▶ ◀ ▲ ▼), ● ○ ■ □, light and rounded box drawing, and the full
   block-elements range (U+2580–259F) for progress bars. Combining accents are

@@ -1690,14 +1690,19 @@ def cross(g, d):
     g.line((130, 520), (470, 180)); g.line((130, 180), (470, 520))
 
 
-@glyph("uni2605", 0x2605)
-def star(g, d):
+def star_pts():
     R, r = 270, 270 * 0.40
     pts = []
     for k_ in range(10):
         a = math.radians(90 + 36 * k_)
         rr = R if k_ % 2 == 0 else r
         pts.append((300 + rr * math.cos(a), IC - 20 + rr * math.sin(a)))
+    return pts
+
+
+@glyph("uni2605", 0x2605)
+def star(g, d):
+    pts = star_pts()
     p = g.fpen().M(*pts[-1])
     for q in pts[::-1][1:]:
         p.L(*q)
@@ -1706,6 +1711,230 @@ def star(g, d):
     for q in pts[1:]:
         p.L(*q)
     p.Z()
+
+
+@glyph("uni2606", 0x2606)
+def white_star(g, d):
+    # ☆: the ★ outline; the pen stops thickening so the counter stays open
+    outline_poly(g, d, star_pts(), min(d.sw * 0.75, 58))
+
+
+# ------------------------------------------------------------ app icons ----
+# Volume, ratings, search, settings and menus: the round pen of the player keys.
+def iname(u):
+    return "uni%04X" % u if u <= 0xFFFF else "u%05X" % u
+
+
+def wi(d):
+    return min(d.sw * 0.9, 96)
+
+
+def arc_pen(g, w, cx, cy, r, a0, a1):
+    p = g.pen(w)
+    for b0, b1 in [(a0, min(a1, 4.0))] + ([(0.0, a1 - 4.0)] if a1 > 4.0 else []):
+        p.arc(cx, cy, r, r, b0, b1, KC)
+    return p
+
+
+def m_speaker(g, d):
+    g.rrect(40, IC - 92, 160, IC + 92, 20)
+    g.rpoly([(120, IC - 92), (120, IC + 92), (290, IC + 240), (290, IC - 240)], 24)
+
+
+def m_waves(g, d, n):
+    for r in (150, 260)[:n]:
+        p = g.pen(min(d.sw * 0.8, 80))
+        p.arc(250, IC, r, r, 3.5, 4.0, KC).arc(250, IC, r, r, 0.0, 0.5, KC)
+
+
+@glyph(iname(0x1F508), 0x1F508)
+def vol0(g, d):
+    m_speaker(g, d)
+
+
+@glyph(iname(0x1F509), 0x1F509)
+def vol1(g, d):
+    m_speaker(g, d); m_waves(g, d, 1)
+
+
+@glyph(iname(0x1F50A), 0x1F50A)
+def vol2(g, d):
+    m_speaker(g, d); m_waves(g, d, 2)
+
+
+@glyph(iname(0x1F507), 0x1F507)
+def mute(g, d):
+    m_speaker(g, d)
+    w = min(d.sw * 0.8, 80)
+    g.line((380, IC - 95), (540, IC + 95), w=w); g.line((380, IC + 95), (540, IC - 95), w=w)
+
+
+def m_thumb(g, d):
+    g.rrect(40, IC - 235, 135, IC + 45, 22)                         # the cuff
+    g.rpoly([(180, IC - 235), (180, IC + 55), (565, IC + 55), (510, IC - 235)], 50)  # the hand
+    g.rpoly([(185, IC + 25), (283, IC + 262), (390, IC + 246), (390, IC + 25)], 52)  # the thumb
+
+
+@glyph(iname(0x1F44D), 0x1F44D)
+def thumbup(g, d):
+    m_thumb(g, d)
+
+
+@glyph(iname(0x1F44E), 0x1F44E)
+def thumbdown(g, d):
+    m_thumb(g, d)
+    g.xform(lambda x_, y_: (x_, 2 * IC - y_))
+
+
+@glyph(iname(0x2699), 0x2699)
+def gear(g, d):
+    cx, cy = 300, IC
+    g.dot(cx, cy, 190)
+    for k_ in range(8):
+        a = math.radians(22.5 + 45 * k_)
+        ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+        g.rpoly([(cx + ux * r_ + vx * s_, cy + uy * r_ + vy * s_) for r_, s_ in ((140, -52), (255, -42), (255, 42), (140, 52))], 14)
+    rh = max(58, 100 - (d.sw - 84) * 0.35)
+    g.cut().arc(cx, cy, rh, rh, 0, 4, KC).Z()
+
+
+def m_mag(g, d):
+    w = wi(d)
+    cx, cy, r = 250, IC + 60, 175
+    g.ell(cx, cy, r, r, w=w, k=KC)
+    a = math.radians(-45)
+    g.line((cx + r * math.cos(a), cy + r * math.sin(a)), (cx + 370 * math.cos(a), cy + 370 * math.sin(a)), w=w * 1.15)
+
+
+@glyph(iname(0x1F50D), 0x1F50D)
+def magleft(g, d):
+    m_mag(g, d)
+
+
+@glyph(iname(0x1F50E), 0x1F50E)
+def magright(g, d):
+    m_mag(g, d)
+    g.xform(lambda x_, y_: (600 - x_, y_))
+
+
+@glyph("uni2630", 0x2630)
+def menu(g, d):
+    w = min(d.sw * 1.1, 120)
+    for y_ in (IC - 190, IC, IC + 190):
+        g.line((70, y_), (530, y_), w=w)
+
+
+@glyph("uni22EE", 0x22EE)
+def vellipsis(g, d):
+    r = min(d.rd, 70)
+    for k_ in (-1, 0, 1):
+        g.dot(300, IC + k_ * 200, r)
+
+
+@glyph("uni22EF", 0x22EF)
+def hellipsis(g, d):
+    r = min(d.rd, 70)
+    for k_ in (-1, 0, 1):
+        g.dot(300 + k_ * 190, IC, r)
+
+
+@glyph("uni2302", 0x2302)
+def house(g, d):
+    dw = 120 + d.sw * 0.12                    # walls and a lintel round the door: no cut-outs
+    g.rpoly([(50, IC + 40), (300, IC + 268), (550, IC + 40)], 30)
+    g.rrect(50, IC - 250, 300 - dw / 2, IC + 70, 22)
+    g.rrect(300 + dw / 2, IC - 250, 550, IC + 70, 22)
+    g.rrect(300 - dw / 2 - 15, IC - 40, 300 + dw / 2 + 15, IC + 70, 6)
+
+
+@glyph("uni24D8", 0x24D8)
+def info(g, d):
+    w = min(d.sw * 0.9, 96)
+    g.ell(300, IC, 255 - w / 2, 255 - w / 2, w=w, k=KC)
+    sw = min(d.sw * 1.05, 104)
+    g.line((300, IC - 150), (300, IC + 5), w=sw)
+    g.dot(300, IC + 112, min(sw * 0.56, 50))
+
+
+@glyph("uni26F6", 0x26F6)
+def fullscreen(g, d):
+    w = wi(d); a = w / 2; L = 140
+    for sx in (0, 1):
+        for sy in (1, -1):
+            x_ = 50 + a if sx == 0 else 550 - a
+            y_ = IC + sy * (250 - a)
+            dx = L if sx == 0 else -L
+            g.line((x_, y_ - sy * (L - a)), (x_, y_), (x_ + dx, y_), w=w)
+
+
+@glyph("uni29C9", 0x29C9)
+def pip(g, d):
+    outline_poly(g, d, [(30, IC - 220), (570, IC - 220), (570, IC + 220), (30, IC + 220)], wi(d))
+    w = wi(d)
+    g.rrect(300, IC - 220 + w + 36, 570 - w - 36, IC + 20, 16)
+
+
+@glyph(iname(0x1F4FA), 0x1F4FA)
+def tv(g, d):
+    outline_poly(g, d, [(30, IC - 150), (570, IC - 150), (570, IC + 250), (30, IC + 250)], wi(d))
+    g.line((190, IC - 245), (410, IC - 245), w=min(d.sw, 96))
+
+
+@glyph(iname(0x1F514), 0x1F514)
+def bell(g, d):
+    g.dot(300, IC + 60, 165)
+    g.rpoly([(135, IC + 60), (465, IC + 60), (505, IC - 150), (95, IC - 150)], 24)
+    g.line((65, IC - 168), (535, IC - 168), w=64)
+    g.dot(300, IC - 245, 52)
+    g.dot(300, IC + 238, 36)
+
+
+@glyph(iname(0x1F441), 0x1F441)
+def eye(g, d):
+    w = wi(d)
+    g.pen(w).M(40, IC).C(180, IC + 225, 420, IC + 225, 560, IC).C(420, IC - 225, 180, IC - 225, 40, IC).Z()
+    g.dot(300, IC, 92)
+
+
+@glyph("uni23FB", 0x23FB)
+def power(g, d):
+    w = wi(d)
+    arc_pen(g, w, 300, IC - 25, 225 - w / 2 + 20, 1.42, 4.58)
+    g.line((300, IC + 50), (300, IC + 250), w=w)
+
+
+def m_replay(g, d):
+    w = wi(d)
+    r = 230 - w / 2
+    arc_pen(g, w, 300, IC, r, 1.62, 5.0)
+    x_, y_ = 300, IC + r
+    h = 150 + w * 0.5
+    g.rpoly([(x_ - h * 0.62, y_), (x_ + h * 0.38, y_ + h * 0.6), (x_ + h * 0.38, y_ - h * 0.6)], 18)
+
+
+@glyph("uni21BA", 0x21BA)
+def acw(g, d):
+    m_replay(g, d)
+
+
+@glyph("uni21BB", 0x21BB)
+def cw(g, d):
+    m_replay(g, d)
+    g.xform(lambda x_, y_: (600 - x_, y_))
+
+
+@glyph(iname(0x1F4AC), 0x1F4AC)
+def bubble(g, d):
+    g.rrect(40, IC - 140, 560, IC + 250, 70)
+    g.rpoly([(120, IC - 100), (120, IC - 265), (275, IC - 100)], 18)
+
+
+@glyph("uni2913", 0x2913)
+def download(g, d):
+    w = wi(d)
+    g.line((300, IC + 255), (300, IC - 40), w=w)
+    g.rpoly([(125, IC - 10), (475, IC - 10), (300, IC - 175)], 24)
+    g.line((80, IC - 245), (520, IC - 245), w=min(d.sw, 96))
 
 
 @glyph("uni2665", 0x2665, 0x2764)

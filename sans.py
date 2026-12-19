@@ -2958,7 +2958,7 @@ def blackcircle(g, d):
 
 # ------------------------------------------------------------- stream marks
 # The marks streams and overlays use: ✓ and ✗ for polls and goals, ♥ and ★ for
-# follows and subs, ⏱ for timers. Sharp like the shapes above, on the maths axis.
+# follows and subs (☆ for an unfilled rating), ⏱ for timers. Sharp like the shapes above, on the maths axis.
 def polyline(g, pts, t):
     """An open stroke t thick through pts, mitred at the joints, butt ends."""
     h = t / 2
@@ -2987,14 +2987,33 @@ def x_mark(g, d):
         diag(g, p0, p1, t, nn, nn)
 
 
-def star(g, d):
+def star_pts():
     R, r = 340, 340 * 0.40
     pts = []
     for k_ in range(10):
         a = math.radians(90 + 36 * k_)
         rr = R if k_ % 2 == 0 else r
         pts.append((340 + rr * math.cos(a), MA - 20 + rr * math.sin(a)))
+    return pts
+
+
+def star(g, d):
+    poly(g, star_pts())
+
+
+def white_star(g, d):
+    """☆: the ★ silhouette with a star-shaped counter. The rim stops thickening
+    at Bold, so the counter stays open at 900."""
+    pts = star_pts()
     poly(g, pts)
+    cut_poly(g, M.inset_poly(pts, min(d.s * 0.86, 74)))
+
+
+def cut_poly(g, pts):
+    p_ = g.cut().M(*pts[0])
+    for q_ in pts[1:]:
+        p_.L(*q_)
+    p_.Z()
 
 
 def heart(g, d):
@@ -3021,6 +3040,7 @@ def stopwatch(g, d):
 geo(uname(0x2713), [0x2713, 0x2714], check_mark)
 geo(uname(0x2715), [0x2715, 0x2716, 0x2717, 0x2718], x_mark)
 geo(uname(0x2605), [0x2605], star)
+geo(uname(0x2606), [0x2606], white_star)
 geo(uname(0x2665), [0x2665, 0x2764], heart)
 geo(uname(0x23F1), [0x23F1], stopwatch)
 
@@ -3116,6 +3136,282 @@ def eject(g, d):
 for _cp, _a in [(0x23F5, 0), (0x23F4, 180), (0x23F6, 90), (0x23F7, 270)]:
     register(uname(_cp), [_cp], lambda g, d, a=_a: rpoly(g, tri(BIG * 0.90, BIG, a), RK), "AA")
 register(uname(0x23F9), [0x23F9], lambda g, d: rpoly(g, [(0, MA - 300), (0, MA + 300), (600, MA + 300), (600, MA - 300)], RB + 10), "AA")
+
+
+# -------------------------------------------------------------- app icons --
+# The rest of a player and a TV app: volume, ratings, search, settings, menus.
+# Same build as the player keys: rounded corners, centred on the maths axis,
+# 600 high; strokes thicken with the weight but stop where a counter would shut.
+def iname(u):
+    return uname(u) if u <= 0xFFFF else "u%05X" % u
+
+
+def icon(cps, fn):
+    register(iname(cps[0]), cps, fn, "AA")
+
+
+def it_(d):
+    """Stroke of the outlined icons."""
+    return min(d.s * 0.86 + 8, 96)
+
+
+def cut_circle(g, cx, cy, r):
+    g.cut().arc(cx, cy, r, r, 0, 4, M.KC).Z()
+
+
+def ring_c(g, cx, cy, r, t):
+    g.fpen().arc(cx, cy, r, r, 0, 4, M.KC).Z()
+    cut_circle(g, cx, cy, r - t)
+
+
+def arcband(g, cx, cy, r, t, a0, a1):
+    """A circular arc t thick, round-ended, from a0 to a1 (quadrants, 0 = east)."""
+    ro, ri = r + t / 2, r - t / 2
+    pieces = [(a0, min(a1, 4.0))] + ([(0.0, a1 - 4.0)] if a1 > 4.0 else [])
+    p = g.fpen()
+    for b0, b1 in pieces:
+        p.arc(cx, cy, ro, ro, b0, b1, M.KC)
+    for b0, b1 in pieces[::-1]:
+        p.arc(cx, cy, ri, ri, b1, b0, M.KC)
+    p.Z()
+    for a in (a0, a1):
+        x_, y_ = M.pt(cx, cy, r, r, a % 4.0, M.KC)
+        dot(g, x_, y_, t / 2)
+
+
+def bar(g, p0, p1, t, round_end=True):
+    u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
+    diag(g, p0, p1, t, nn, nn)
+    if round_end:
+        dot(g, *p0, t / 2); dot(g, *p1, t / 2)
+
+
+def rrect_(g, x0, y0, x1, y1, r):
+    rpoly(g, [(x0, y0), (x0, y1), (x1, y1), (x1, y0)], r)
+
+
+def frame(g, x0, y0, x1, y1, r, t):
+    """Outlined rounded rectangle."""
+    rrect_(g, x0, y0, x1, y1, r)
+    ri = max(r - t, 6)
+    pts = [(x0 + t, y0 + t), (x0 + t, y1 - t), (x1 - t, y1 - t), (x1 - t, y0 + t)]
+    # cut with rounded corners: a rounded polygon drawn as a cut
+    n0 = len(g.items)
+    rpoly(g, pts, ri)
+    for it in g.items[n0:]:
+        it[0] = "X"
+
+
+def speaker(g, d):
+    rrect_(g, 0, MA - 115, 150, MA + 115, RB)
+    rpoly(g, [(110, MA - 115), (110, MA + 115), (320, MA + 295), (320, MA - 295)], RK)
+
+
+def waves(g, d, n):
+    t = it_(d) * 0.9
+    for r in (190, 330)[:n]:
+        arcband(g, 210, MA, r, t, -0.52, 0.52)
+
+
+icon([0x1F508], lambda g, d: speaker(g, d))
+icon([0x1F509], lambda g, d: (speaker(g, d), waves(g, d, 1)))
+icon([0x1F50A], lambda g, d: (speaker(g, d), waves(g, d, 2)))
+
+
+def mute(g, d):
+    speaker(g, d)
+    t = it_(d) * 0.9
+    bar(g, (420, MA - 120), (640, MA + 120), t)
+    bar(g, (420, MA + 120), (640, MA - 120), t)
+
+
+icon([0x1F507], mute)
+
+
+def thumb(g, d):
+    rrect_(g, 0, MA - 280, 120, MA + 60, 30)                        # the cuff
+    rpoly(g, [(175, MA - 280), (175, MA + 70), (640, MA + 70), (575, MA - 280)], 64)  # the hand
+    rpoly(g, [(180, MA + 30), (300, MA + 320), (430, MA + 300), (430, MA + 30)], 66)  # the thumb
+
+
+def flip_y(fn):
+    def f(g, d):
+        n0 = len(g.items)
+        fn(g, d)
+        g.xform(lambda x_, y_: (x_, 2 * MA - y_), n0)
+    return f
+
+
+icon([0x1F44D], thumb)
+icon([0x1F44E], flip_y(thumb))
+
+
+def gear(g, d):
+    cx, cy = 300, MA
+    dot(g, cx, cy, 225)
+    for k_ in range(8):
+        a = math.radians(22.5 + 45 * k_)
+        ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+        w2 = 62
+        pts = [(cx + ux * r_ + vx * s_, cy + uy * r_ + vy * s_) for r_, s_ in ((170, -w2), (300, -w2 * 0.8), (300, w2 * 0.8), (170, w2))]
+        rpoly(g, pts, 18)
+    cut_circle(g, cx, cy, max(70, 118 - (d.s - 76) * 0.35))
+
+
+icon([0x2699], gear)
+
+
+def magnifier(g, d):
+    t = it_(d)
+    cx, cy, r = 250, MA + 70, 230
+    ring_c(g, cx, cy, r, t)
+    a = math.radians(-45)
+    p0 = (cx + (r - t / 2) * math.cos(a), cy + (r - t / 2) * math.sin(a))
+    p1 = (cx + 470 * math.cos(a), cy + 470 * math.sin(a))
+    bar(g, p0, p1, t * 1.15)
+
+
+icon([0x1F50D], magnifier)
+icon([0x1F50E], mirror_x(magnifier))
+
+
+def menu(g, d):
+    h = min(d.gw(96, 0.9), 132)
+    for y_ in (MA - 220, MA, MA + 220):
+        media_bar(g, 0, 600, h, y_)
+
+
+icon([0x2630], menu)
+
+
+def dots3(g, d, vertical):
+    r = min(d.rd * 1.12, 82)
+    for k_ in (-1, 0, 1):
+        dot(g, (0 if vertical else k_ * 230 + 230) + r, MA + (k_ * 230 if vertical else 0), r)
+
+
+icon([0x22EE], lambda g, d: dots3(g, d, True))
+icon([0x22EF], lambda g, d: dots3(g, d, False))
+
+
+def house(g, d):
+    dw = 150 + d.s * 0.1                      # the door: walls and a lintel round it
+    rpoly(g, [(-20, MA + 40), (310, MA + 320), (640, MA + 40)], 26)
+    rrect_(g, 0, MA - 290, 310 - dw / 2, MA + 60, 26)
+    rrect_(g, 310 + dw / 2, MA - 290, 620, MA + 60, 26)
+    rrect_(g, 310 - dw / 2 - 20, MA - 50, 310 + dw / 2 + 20, MA + 60, 8)
+
+
+icon([0x2302], house)
+
+
+def info(g, d):
+    t = min(d.s * 0.86, 104)
+    ring_c(g, 320, MA, 320, t)
+    sw = min(d.s * 1.05, 118)
+    rrect_(g, 320 - sw / 2, MA - 200, 320 + sw / 2, MA + 40, min(18, sw / 3))
+    dot(g, 320, MA + 140, min(max(sw * 0.6, 48), 60))
+
+
+icon([0x24D8], info)
+
+
+def fullscreen(g, d):
+    t = it_(d); a = t / 2; L = 200
+    for sx, sy in ((0, 1), (1, 1), (0, -1), (1, -1)):
+        x_ = 0 + a if sx == 0 else 640 - a
+        y_ = MA + sy * (300 - a)
+        dx = L if sx == 0 else -L
+        polyline(g, [(x_, y_ - sy * (L - a)), (x_, y_), (x_ + dx, y_)], t)
+
+
+icon([0x26F6], fullscreen)
+
+
+def pip(g, d):
+    t = it_(d)
+    frame(g, 0, MA - 260, 660, MA + 260, 56, t)
+    rrect_(g, 330, MA - 260 + t + 40, 660 - t - 40, MA + 10, 22)
+
+
+icon([0x29C9], pip)
+
+
+def tv(g, d):
+    t = it_(d)
+    frame(g, 0, MA - 160, 660, MA + 300, 56, t)
+    h = d.gw(84, 0.8)
+    media_bar(g, 190, 280, h, MA - 300 + h / 2)
+
+
+icon([0x1F4FA], tv)
+
+
+def bell(g, d):
+    cx = 300
+    dot(g, cx, MA + 70, 200)
+    rpoly(g, [(cx - 200, MA + 70), (cx + 200, MA + 70), (cx + 250, MA - 170), (cx - 250, MA - 170)], 30)
+    media_bar(g, cx - 290, 580, 80, MA - 190)
+    dot(g, cx, MA - 285, 62)
+    dot(g, cx, MA + 285, 44)
+
+
+icon([0x1F514], bell)
+
+
+def eye(g, d):
+    t = it_(d)
+    g.fpen().M(0, MA).C(170, MA + 250, 470, MA + 250, 640, MA).C(470, MA - 250, 170, MA - 250, 0, MA).Z()
+    hh = 250 - t * 1.25
+    a = t * 1.9
+    g.cut().M(a, MA).C(170 + a * 0.3, MA + hh, 470 - a * 0.3, MA + hh, 640 - a, MA).C(470 - a * 0.3, MA - hh, 170 + a * 0.3, MA - hh, a, MA).Z()
+    dot(g, 320, MA, 118)
+
+
+icon([0x1F441], eye)
+
+
+def power(g, d):
+    t = it_(d)
+    arcband(g, 300, MA - 30, 270 - t / 2, t, 1.42, 4.58)
+    bar(g, (300, MA + 70), (300, MA + 300 - t / 2), t)
+
+
+icon([0x23FB], power)
+
+
+def replay(g, d):
+    """↺: a circle run anticlockwise from the upper left, arrowhead at the top
+    pointing on round; ↻ is its mirror."""
+    t = it_(d)
+    cx, cy, r = 300, MA, 270 - t / 2
+    arcband(g, cx, cy, r, t, 1.62, 5.0)
+    x_, y_ = cx, cy + r                       # the end, at the top
+    tx, ty = -1.0, 0.0                         # anticlockwise there: to the left
+    h = 170 + t * 0.55
+    rpoly(g, [(x_ + tx * h * 0.62, y_), (x_ - tx * h * 0.38, y_ + h * 0.6), (x_ - tx * h * 0.38, y_ - h * 0.6)], RK * 0.7)
+
+
+icon([0x21BB], mirror_x(replay))
+icon([0x21BA], replay)
+
+
+def bubble(g, d):
+    rrect_(g, 0, MA - 170, 640, MA + 290, 90)
+    rpoly(g, [(110, MA - 120), (110, MA - 310), (300, MA - 120)], 24)
+
+
+icon([0x1F4AC], bubble)
+
+
+def download(g, d):
+    t = it_(d)
+    bar(g, (320, MA + 300 - t / 2), (320, MA - 20), t)
+    rpoly(g, [(110, MA + 20), (530, MA + 20), (320, MA - 165)], RK)
+    media_bar(g, 40, 560, d.gw(84, 0.8), MA - 270)
+
+
+icon([0x2913], download)
 
 
 @glyph(uname(0x25E6), 0x25E6, sp="PP")
