@@ -106,7 +106,9 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .pc button{width:44px;height:44px;border:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;border-radius:50%}
 .opts{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;margin-top:24px}
 .opts .ctl{gap:8px;flex-wrap:nowrap}
+#subtitles .player,#subtitles .opts,#subtitles .note{max-width:880px;margin-inline:auto}
 .ctl>span,.ctl>.read{flex:none}
+#sw{accent-color:var(--ice)}
 .ctl>input[type=range]{flex:1 1 0;width:auto;min-width:96px}
 .aur{transform-box:fill-box;transform-origin:50% 100%;animation:aur 11s ease-in-out infinite alternate}
 .aur.b{animation-duration:15s;animation-delay:-4s}
@@ -192,8 +194,12 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .p1{background:linear-gradient(165deg,#3a49ff,#0b1466);color:#fff}
 .p1::before{content:"";position:absolute;inset:-20% -30% auto;height:70%;background:radial-gradient(closest-side,#a6ecff99,transparent);z-index:-1}
 .p1 .t{font-size:31cqw;font-weight:900;line-height:.8}
-.p2{background:linear-gradient(170deg,#ff5b3a,#ff9366);color:var(--ink)}
-.p2 .t{font-size:21cqw;font-style:italic;font-weight:900;line-height:.92}
+/* night kitchen: a coral bowl under a warm glow, steam rising toward the stacked accents of ế */
+.p2{background:radial-gradient(90cqw 70cqw at 50% 100%,#ff5b3a59,transparent 70%),linear-gradient(180deg,#0c0d12,#2a1210);color:var(--pa)}
+.p2::before{content:"";position:absolute;left:12cqw;right:12cqw;bottom:-2cqw;height:34cqw;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#ff8a5c,var(--cr) 45%,#d93d1c);box-shadow:inset 0 2.4cqw 0 #ffb08f;z-index:-1}
+.p2::after{content:"";position:absolute;left:24cqw;right:24cqw;bottom:33cqw;height:52cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f2f3f0' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M30 58c-6-8 6-14 0-22s6-14 0-22' stroke-opacity='.45'/%3E%3Cpath d='M50 58c-6-9 6-16 0-25s6-15 0-24' stroke-opacity='.6'/%3E%3Cpath d='M70 58c-6-8 6-14 0-22s6-14 0-22' stroke-opacity='.45'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;z-index:-1;animation:steam 4s ease-in-out infinite alternate}
+@keyframes steam{from{transform:translateY(1.5cqw) scaleY(.92);opacity:.7}to{transform:translateY(-1.5cqw) scaleY(1.06);opacity:1}}
+.p2 .t{font-size:33cqw;font-style:italic;font-weight:500;line-height:1;margin-bottom:auto;padding-top:10cqw}
 .p3{background:#f2f3f0;color:var(--ink)}
 .p3::before{content:"";position:absolute;width:78cqw;aspect-ratio:1;border-radius:50%;background:var(--co);right:-22cqw;top:16cqw;z-index:-1}
 .p3 .t{font-size:24cqw;font-weight:300;line-height:.88}
@@ -212,9 +218,11 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .p8 .t{font-size:33cqw;font-weight:700;line-height:.8}
 /* Black lowercase: big enough to show the slanted cut on the stem tops */
 .p9{background:linear-gradient(180deg,#0b1466 0 55%,#2233ff 55%,#0b1466);color:#fff}
-.p9 .t,.p9 .rf{position:absolute;left:7cqw;font-size:27cqw;font-weight:900;line-height:.86;letter-spacing:-.02em}
-.p9 .t{bottom:calc(45% - 4cqw)}
-.p9 .rf{top:calc(55% - 6cqw);transform:scaleY(-1);clip-path:inset(0 0 6cqw 0);opacity:.24;filter:blur(.4px);mask:linear-gradient(transparent 15%,#000)}
+/* the title stands on the waterline (55%) with its lowest point, descenders included, and the reflection is its exact mirror across it:
+   at line-height .86 the line box ends .08em under the baseline and descenders reach .2em, so both copies get .12em of padding below */
+.p9 .t,.p9 .rf{position:absolute;left:7cqw;font-size:27cqw;font-weight:900;line-height:.86;letter-spacing:-.02em;padding-bottom:.12em}
+.p9 .t{bottom:45%}
+.p9 .rf{top:55%;transform:scaleY(-1);opacity:.24;filter:blur(.4px);mask:linear-gradient(transparent 15%,#000)}
 /* a title set in FFWD Mono, Cyrillic */
 .p10{background:#0c0d12;color:#fff}
 .p10::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#ffffff08 0 2px,transparent 2px 5px);z-index:-1}
@@ -545,7 +553,7 @@ footer .foot-text a{color:var(--fg)}
 .c3 .n path{fill:none;stroke:#ffd23f;stroke-width:24;stroke-linejoin:miter;stroke-miterlimit:2}
 .c3 .x{font-size:5.6cqw;line-height:1.25}
 .c3 .x b{display:block;font-size:11cqw;line-height:1;font-weight:700;margin-bottom:.25em;color:#ffd23f}
-@media (prefers-reduced-motion:reduce){.pv::before,.pu::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.pv::before,.pu::before,.p2::after{animation:none}}
 
 @media (prefers-reduced-motion:reduce){
   .aur,.star,.boat,.glint{animation:none}
@@ -560,7 +568,7 @@ footer .foot-text a{color:var(--fg)}
   <div class="wrap">
     <a class="brand" href="#top" aria-label="FFWD home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2233ff"/><rect x="1.5" y="1.5" width="97" height="97" rx="20.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M50 35.1L50 64.9Q50 72 55.73 67.8L76.04 52.9Q80 50 76.04 47.1L55.73 32.2Q50 28 50 35.1Z" fill="#fff"/><path d="M22.49 35.1L22.49 64.9Q22.49 72 28.22 67.8L48.53 52.9Q52.49 50 48.53 47.1L28.22 32.2Q22.49 28 22.49 35.1Z" fill="#ff5b3a"/></svg>FFWD</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#demo">Try it</a><a href="#weight">Weights</a><a href="#subtitles">Subtitles</a><a href="#stream">Stream test</a><a href="#world">Languages</a><a href="#italic">Italic</a><a href="#mono">Mono</a><a href="#faq">FAQ</a>
+      <a href="#demo">Try it</a><a href="#weight">Weights</a><a href="#subtitles">Subtitles</a><a href="#world">Languages</a><a href="#stream">Stream test</a><a href="#italic">Italic</a><a href="#mono">Mono</a><a href="#faq">FAQ</a>
       <a href="https://github.com/oknicedev/ffwd">GitHub</a>
     </nav>
     <a class="btn btn-primary" href="#install"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Get it free</a>
@@ -670,7 +678,7 @@ footer .foot-text a{color:var(--fg)}
       <div><div class="kicker">Subtitles</div><h2>Subtitles that hold up across the room</h2></div>
       <p>Open counters, a tall x-height and calm spacing keep FFWD Sans clear over moving pictures. By subtitle convention, voices from off screen are set in the italic.</p>
     </div>
-    <figure class="player" style="margin-inline:0">
+    <figure class="player">
       <div class="screen">
         <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
@@ -754,7 +762,7 @@ footer .foot-text a{color:var(--fg)}
         <div class="pair"><figure><div class="s" style="font-feature-settings:'calt' 0">10:42:17</div><figcaption>Without</figcaption></figure><figure><div class="s">10:42:17</div><figcaption>With calt</figcaption></figure></div>
       </div>
       <div class="row">
-        <div><h3>Slashed zero</h3><p>Tells 0 from O in episode codes, vouchers and passwords. Turn it on with ss01 or zero.</p></div>
+        <div><h3>Slashed zero</h3><p>Tells 0 from O in episode codes, vouchers and passwords. Turn it on with ss01.</p></div>
         <div class="pair"><figure><div class="s">S01E04 0O</div><figcaption>Default</figcaption></figure><figure><div class="s" style="font-feature-settings:'ss01'">S01E04 0O</div><figcaption>With ss01</figcaption></figure></div>
       </div>
       <div class="row">
@@ -773,52 +781,6 @@ footer .foot-text a{color:var(--fg)}
   </div>
 </section>
 
-<section class="band night" id="stream">
-  <div class="in">
-    <div class="head">
-      <div><div class="kicker">Stream test</div><h2>Tested through the encoder</h2></div>
-      <p>We set every letter and figure over moving, colourful footage, encoded it as a 480p, 1&nbsp;Mbit/s H.264 stream, the way a phone viewer on a busy network gets it, and read it back. At a 10&nbsp;px x-height, FFWD Sans Bold came through better than every other Bold we tested.</p>
-    </div>
-    <div class="st-grid">
-      <ul class="st-facts">
-        <li><b>95.2%</b><span>read correctly in FFWD Sans Black, 94.8% in ExtraBold. For overlays and chat, use 700 or heavier.</span></li>
-        <li><b>0</b><span>times 0 and O were mixed up in FFWD Sans, at any weight.</span></li>
-        <li><b>6</b><span>mix-ups among I, l, 1, i and j at Bold, the fewest of any Bold tested. The i and j dots keep clear of the stem, and the l has a long tail.</span></li>
-      </ul>
-      <table class="st-chart">
-        <caption>Letters and figures read correctly, 480p at 1&nbsp;Mbit/s, 10&nbsp;px x-height</caption>
-        <tbody>
-<tr class="me" title="FFWD Sans Bold: 93.1% of letters and figures read correctly"><th scope="row">FFWD Sans Bold</th><td><span class="stb"><i style="--v:76.3%"></i><b>93.1%</b></span></td></tr>
-<tr title="Montserrat Bold: 92.0% of letters and figures read correctly"><th scope="row">Montserrat Bold</th><td><span class="stb"><i style="--v:75.4%"></i><b>92.0%</b></span></td></tr>
-<tr title="Atkinson Hyperlegible Bold: 90.5% of letters and figures read correctly"><th scope="row">Atkinson Hyperlegible Bold</th><td><span class="stb"><i style="--v:74.2%"></i><b>90.5%</b></span></td></tr>
-<tr title="Roboto Bold: 88.8% of letters and figures read correctly"><th scope="row">Roboto Bold</th><td><span class="stb"><i style="--v:72.8%"></i><b>88.8%</b></span></td></tr>
-<tr title="Inter Bold: 87.4% of letters and figures read correctly"><th scope="row">Inter Bold</th><td><span class="stb"><i style="--v:71.7%"></i><b>87.4%</b></span></td></tr>
-<tr title="Poppins Bold: 83.9% of letters and figures read correctly"><th scope="row">Poppins Bold</th><td><span class="stb"><i style="--v:68.8%"></i><b>83.9%</b></span></td></tr>
-<tr title="Oswald Bold: 63.4% of letters and figures read correctly"><th scope="row">Oswald Bold</th><td><span class="stb"><i style="--v:52.0%"></i><b>63.4%</b></span></td></tr>
-<tr class="me gap" title="FFWD Mono Bold: 80.8% of letters and figures read correctly"><th scope="row">FFWD Mono Bold</th><td><span class="stb"><i style="--v:66.3%"></i><b>80.8%</b></span></td></tr>
-<tr title="JetBrains Mono Bold: 79.5% of letters and figures read correctly"><th scope="row">JetBrains Mono Bold</th><td><span class="stb"><i style="--v:65.2%"></i><b>79.5%</b></span></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="st-stills">
-<h3>Straight from the stream</h3>
-<p class="note">One decoded frame per font: the same text, footage and position, at 480p and 1&nbsp;Mbit/s. Enlarged with no smoothing.</p>
-<div class="st-sg">
-<figure class="me"><img src="img/stream/ffwd-sans.png" width="127" height="21" alt="FFWD Sans Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Sans Bold</figcaption></figure>
-<figure><img src="img/stream/montserrat.png" width="127" height="21" alt="Montserrat Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Montserrat Bold</figcaption></figure>
-<figure><img src="img/stream/atkinson.png" width="127" height="21" alt="Atkinson Hyperlegible Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Atkinson Hyperlegible Bold</figcaption></figure>
-<figure><img src="img/stream/roboto.png" width="127" height="21" alt="Roboto Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Roboto Bold</figcaption></figure>
-<figure><img src="img/stream/inter.png" width="127" height="21" alt="Inter Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Inter Bold</figcaption></figure>
-<figure><img src="img/stream/poppins.png" width="127" height="21" alt="Poppins Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Poppins Bold</figcaption></figure>
-<figure><img src="img/stream/oswald.png" width="127" height="21" alt="Oswald Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Oswald Bold</figcaption></figure>
-<figure class="me"><img src="img/stream/ffwd-mono.png" width="127" height="21" alt="FFWD Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Mono Bold</figcaption></figure>
-<figure><img src="img/stream/jetbrains-mono.png" width="127" height="21" alt="JetBrains Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>JetBrains Mono Bold</figcaption></figure>
-</div>
-</div>
-<p class="note">Method: a–z, A–Z and 0–9, six times each over three runs of footage (1,116 characters per font), read back by a template-matching observer rather than by people. At 720p every font scored 98–100%; the gaps open at low bitrates.</p>
-  </div>
-</section>
-
 <section class="band blue" id="titles">
   <div class="in">
     <div class="head">
@@ -831,14 +793,14 @@ footer .foot-text a{color:var(--fg)}
     </div>
     <div class="rail" id="rail" tabindex="0" aria-label="Posters">
       <article class="poster p1"><div class="t">NORD<br>LYS</div><div class="m">Season 1 · Drama</div></article>
-      <article class="poster p9"><div class="m">A film · In cinemas and streaming</div><div class="t">blikk<br>stille</div><div class="rf" aria-hidden="true">blikk<br>stille</div></article>
-      <article class="poster p2"><div class="m">New episodes Fridays</div><div class="t">kjøkken<br>feber</div></article>
+      <article class="poster p9" lang="el"><div class="m">Ταινία · Σύντομα στις οθόνες</div><div class="t">αλμυρό<br>νερό</div><div class="rf" aria-hidden="true">αλμυρό<br>νερό</div></article>
+      <article class="poster p2" lang="vi"><div class="m">Tập mới mỗi thứ Sáu</div><div class="t">Bếp<br>đêm</div></article>
       <article class="poster p3"><div class="m">A film</div><div class="t">The<br>long<br>light</div></article>
-      <article class="poster p4"><div class="t">FJELL</div><div class="m">S02 · 6 episodes</div></article>
+      <article class="poster p4" lang="pl"><div class="t">GÓRY</div><div class="m">S02 · 6 odcinków</div></article>
       <article class="poster p5"><div class="m">A documentary series</div><div class="t">Ø</div></article>
-      <article class="poster p6"><div class="t">Midnatt</div><div class="clk">00:00</div></article>
+      <article class="poster p6" lang="tr"><div class="t">Gece<br>yarısı</div><div class="clk">00:00</div></article>
       <article class="poster p7"><div class="m">Limited series</div><div class="t" id="coast">Coast<br>line</div></article>
-      <article class="poster p8"><div class="t">Ferje</div><div class="clk">22:40</div></article>
+      <article class="poster p8" lang="cs"><div class="t">Přívoz</div><div class="clk">22:40</div></article>
       <article class="poster p10" lang="uk"><div class="m">Серіал · Сезон 2</div><div><div class="t">НІЧНА<br>ЗМІНА</div><div class="clk">● 03:14:07</div></div></article>
     </div>
   </div>
@@ -1019,6 +981,52 @@ footer .foot-text a{color:var(--fg)}
         <figcaption lang="en">Explore: search, genres and today’s Top 10</figcaption>
       </figure>
     </div>
+  </div>
+</section>
+
+<section class="band night" id="stream">
+  <div class="in">
+    <div class="head">
+      <div><div class="kicker">Stream test</div><h2>Tested through the encoder</h2></div>
+      <p>We set every letter and figure over moving, colourful footage, encoded it as a 480p, 1&nbsp;Mbit/s H.264 stream, the way a phone viewer on a busy network gets it, and read it back. At a 10&nbsp;px x-height, FFWD Sans Bold came through better than every other Bold we tested.</p>
+    </div>
+    <div class="st-grid">
+      <ul class="st-facts">
+        <li><b>95.2%</b><span>read correctly in FFWD Sans Black, 94.8% in ExtraBold. For overlays and chat, use 700 or heavier.</span></li>
+        <li><b>0</b><span>times 0 and O were mixed up in FFWD Sans, at any weight.</span></li>
+        <li><b>6</b><span>mix-ups among I, l, 1, i and j at Bold, the fewest of any Bold tested. The i and j dots keep clear of the stem, and the l has a long tail.</span></li>
+      </ul>
+      <table class="st-chart">
+        <caption>Letters and figures read correctly, 480p at 1&nbsp;Mbit/s, 10&nbsp;px x-height</caption>
+        <tbody>
+<tr class="me" title="FFWD Sans Bold: 93.1% of letters and figures read correctly"><th scope="row">FFWD Sans Bold</th><td><span class="stb"><i style="--v:76.3%"></i><b>93.1%</b></span></td></tr>
+<tr title="Montserrat Bold: 92.0% of letters and figures read correctly"><th scope="row">Montserrat Bold</th><td><span class="stb"><i style="--v:75.4%"></i><b>92.0%</b></span></td></tr>
+<tr title="Atkinson Hyperlegible Bold: 90.5% of letters and figures read correctly"><th scope="row">Atkinson Hyperlegible Bold</th><td><span class="stb"><i style="--v:74.2%"></i><b>90.5%</b></span></td></tr>
+<tr title="Roboto Bold: 88.8% of letters and figures read correctly"><th scope="row">Roboto Bold</th><td><span class="stb"><i style="--v:72.8%"></i><b>88.8%</b></span></td></tr>
+<tr title="Inter Bold: 87.4% of letters and figures read correctly"><th scope="row">Inter Bold</th><td><span class="stb"><i style="--v:71.7%"></i><b>87.4%</b></span></td></tr>
+<tr title="Poppins Bold: 83.9% of letters and figures read correctly"><th scope="row">Poppins Bold</th><td><span class="stb"><i style="--v:68.8%"></i><b>83.9%</b></span></td></tr>
+<tr title="Oswald Bold: 63.4% of letters and figures read correctly"><th scope="row">Oswald Bold</th><td><span class="stb"><i style="--v:52.0%"></i><b>63.4%</b></span></td></tr>
+<tr class="me gap" title="FFWD Mono Bold: 80.8% of letters and figures read correctly"><th scope="row">FFWD Mono Bold</th><td><span class="stb"><i style="--v:66.3%"></i><b>80.8%</b></span></td></tr>
+<tr title="JetBrains Mono Bold: 79.5% of letters and figures read correctly"><th scope="row">JetBrains Mono Bold</th><td><span class="stb"><i style="--v:65.2%"></i><b>79.5%</b></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="st-stills">
+<h3>Straight from the stream</h3>
+<p class="note">One decoded frame per font: the same text, footage and position, at 480p and 1&nbsp;Mbit/s. Enlarged with no smoothing.</p>
+<div class="st-sg">
+<figure class="me"><img src="img/stream/ffwd-sans.png" width="127" height="21" alt="FFWD Sans Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Sans Bold</figcaption></figure>
+<figure><img src="img/stream/montserrat.png" width="127" height="21" alt="Montserrat Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Montserrat Bold</figcaption></figure>
+<figure><img src="img/stream/atkinson.png" width="127" height="21" alt="Atkinson Hyperlegible Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Atkinson Hyperlegible Bold</figcaption></figure>
+<figure><img src="img/stream/roboto.png" width="127" height="21" alt="Roboto Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Roboto Bold</figcaption></figure>
+<figure><img src="img/stream/inter.png" width="127" height="21" alt="Inter Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Inter Bold</figcaption></figure>
+<figure><img src="img/stream/poppins.png" width="127" height="21" alt="Poppins Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Poppins Bold</figcaption></figure>
+<figure><img src="img/stream/oswald.png" width="127" height="21" alt="Oswald Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Oswald Bold</figcaption></figure>
+<figure class="me"><img src="img/stream/ffwd-mono.png" width="127" height="21" alt="FFWD Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Mono Bold</figcaption></figure>
+<figure><img src="img/stream/jetbrains-mono.png" width="127" height="21" alt="JetBrains Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>JetBrains Mono Bold</figcaption></figure>
+</div>
+</div>
+<p class="note">Method: a–z, A–Z and 0–9, six times each over three runs of footage (1,116 characters per font), read back by a template-matching observer rather than by people. At 720p every font scored 98–100%; the gaps open at low bitrates.</p>
   </div>
 </section>
 
