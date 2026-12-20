@@ -34,7 +34,7 @@ LINE_ASC = 960       # hhea / typo / block elements top
 LINE_DESC = -260     # hhea / typo / block elements bottom
 K = 0.62             # squircle tension (a true circle is 0.5523)
 KC = 0.5523
-VERSION = "1.000"
+VERSION = "1.100"    # the family's version: raise it with every change to the fonts
 FAMILY = "FFWD Mono"
 
 WEIGHTS = [  # style, usWeightClass, stroke width, panose weight
@@ -3865,6 +3865,7 @@ def build(style, weight, sw, pan_w):
     )
     fb.setupPost(isFixedPitch=1, underlinePosition=-130, underlineThickness=round(sw * 0.8))
     fb.font["head"].macStyle = 1 if style == "Bold" else 0
+    fb.font["head"].fontRevision = float(VERSION)
     gasp = newTable("gasp")
     gasp.gaspRange = {0xFFFF: 0x000A}   # unhinted: smooth everywhere
     fb.font["gasp"] = gasp

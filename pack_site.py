@@ -20,6 +20,7 @@ import zipfile
 from PIL import Image, ImageDraw, ImageFont
 
 import morph_data
+from build import VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS, SITE = os.path.join(HERE, "fonts"), os.path.join(HERE, "site")
@@ -28,7 +29,7 @@ WEB = {"FFWDSans[wght].woff2": "FFWDSans-VF.woff2",
        "FFWDSans-Italic[wght].woff2": "FFWDSans-Italic-VF.woff2",
        "FFWDMono[wght].woff2": "FFWDMono-VF.woff2"}
 
-READ_ME = """FFWD: a type family for video streaming. Version 1.000.
+READ_ME = f"""FFWD: a type family for video streaming. Version {VERSION}.
 https://ffwd.oknice.dev
 
 variable/  FFWD Sans and FFWD Sans Italic, weight 300-900, and FFWD Mono,

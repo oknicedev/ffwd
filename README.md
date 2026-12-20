@@ -1,6 +1,6 @@
 # FFWD
 
-A type family for video streaming. Version 1.000.
+A type family for video streaming. Version 1.100.
 
 - **FFWD Sans**: a light, relaxed, Nordic sans for titles, menus, descriptions
   and subtitles, with italics.

@@ -397,6 +397,7 @@ def master_font(style, weight, sw, glyphs, cmap, ymin, ymax, fea_text):
                  italicAngle=-B.SLANT if italic() else 0)
     fb.font["head"].macStyle = (B.mac_style(style) if hasattr(B, "mac_style")
                                 else (1 if style == "Bold" else 0))
+    fb.font["head"].fontRevision = float(B.VERSION)
     addOpenTypeFeaturesFromString(fb.font, fea_text)
     fb.font["OS/2"].recalcUnicodeRanges(fb.font)
     return fb.font

@@ -43,7 +43,7 @@ LINE_ASC = 950
 LINE_DESC = -250
 KO = 0.60            # outer squircle tension: a little softer than the mono
 KD = 0.62            # dots
-VERSION = "1.000"
+VERSION = M.VERSION
 FAMILY = "FFWD Sans"
 PSNAME = "FFWDSans"
 DESCRIPTION = "FFWD Sans: a calm, open sans for streaming interfaces, companion to FFWD Mono."
@@ -5065,6 +5065,7 @@ def build(style, weight, sw, pan_w):
     fb.setupPost(isFixedPitch=0, underlinePosition=-120, underlineThickness=round(d_t(sw)),
                  italicAngle=-SLANT if ITALIC else 0)
     fb.font["head"].macStyle = mac_style(style)
+    fb.font["head"].fontRevision = float(VERSION)
     gasp = newTable("gasp")
     gasp.gaspRange = {0xFFFF: 0x000A}
     fb.font["gasp"] = gasp
