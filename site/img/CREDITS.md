@@ -32,3 +32,7 @@ Under the Pexels License (https://www.pexels.com/license/): free to use without 
 
 - `poster-el.jpg` (ΘΑΛΑΣΣΑ poster): https://www.pexels.com/photo/38441226/
 - `poster-vi.jpg` (Mùa mưa poster): https://www.pexels.com/photo/1824270/
+
+## Other
+
+- `poster-uk.jpg` (Сонях poster): supplied by OK, Nice!; source not recorded. Cropped to 2:3 and resized for the web.
