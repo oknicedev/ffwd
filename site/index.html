@@ -109,6 +109,7 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 #subtitles .player,#subtitles .opts,#subtitles .note{max-width:880px;margin-inline:auto}
 .ctl>span,.ctl>.read{flex:none}
 #sw{accent-color:var(--ice)}
+@media (min-width:721px){.sub{--sw:400}}   /* desktop subtitles start at Regular; phones keep Bold */
 .ctl>input[type=range]{flex:1 1 0;width:auto;min-width:96px}
 .aur{transform-box:fill-box;transform-origin:50% 100%;animation:aur 11s ease-in-out infinite alternate}
 .aur.b{animation-duration:15s;animation-delay:-4s}
@@ -1413,7 +1414,12 @@ if (reduce) { playing = false; $('pp').innerHTML = playSVG; $('pp').setAttribute
 function vidVis(v) { if (v === vidSeen) return; vidSeen = v; if (v && pvid.preload !== 'auto') pvid.preload = 'auto'; vidSync(); }
 document.addEventListener('visibilitychange', vidSync);
 $('ssize').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press($('ssize'), b); sub.style.setProperty('--ss', b.dataset.v); });
-$('sw').addEventListener('input', () => { sub.style.setProperty('--sw', $('sw').value); $('swr').textContent = 'wght ' + $('sw').value; });
+$('sw').addEventListener('input', () => { $('sw').dataset.set = 1; sub.style.setProperty('--sw', $('sw').value); $('swr').textContent = 'wght ' + $('sw').value; });
+{ // the slider starts where the CSS does: 400 on desktop, 700 on phones, until someone moves it
+  const desk = matchMedia('(min-width: 721px)');
+  const syncW = () => { if ($('sw').dataset.set) return; const v = desk.matches ? 400 : 700; $('sw').value = v; $('swr').textContent = 'wght ' + v; };
+  syncW(); desk.addEventListener('change', syncW); addEventListener('resize', syncW);
+}
 
 /* ---------- figures ---------- */
 let cv = 8416203, cAcc = 0;
