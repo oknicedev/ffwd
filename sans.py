@@ -1086,13 +1086,14 @@ def one(g, d):
 
 @glyph("two", 0x32, sp="FF")
 def two(g, d):
-    W = d.gw(440, 1.1)
-    ry = CAP * 0.31
+    W = d.gw(440, 1.1 + 0.4 * d.hv)
+    ry = CAP * (0.31 + 0.06 * d.hv)
     rx = W / 2 - d.gw(4)
     cy = CAP + OV - ry
-    geo = band_geo(W / 2, cy, rx, ry, d.so, d.tc, d.so, d.so)
+    ww = d.so * (1 - 0.35 * d.hv)
+    geo = band_geo(W / 2, cy, rx, ry, d.so, d.tc, ww, d.so)
     a = neck(g, geo, d.t, 0, -0.95, -0.05, corner=True, ext=d.t / 2)
-    band(g, W / 2, cy, rx, ry, 1.86, a, d.so, d.tc, d.so, d.so)
+    band(g, W / 2, cy, rx, ry, 1.86, a, d.so, d.tc, ww, d.so)
     rect(g, 0, 0, W, d.t)
 
 
@@ -1780,8 +1781,9 @@ def arrowdown(g, d):
 
 
 # --------------------------------------------------- small and raised forms --
-def small(g, d, name, sc, dx, dy, swf=1.35):
-    d2 = D(d.sw * swf * (1 - 0.18 * d.hv))     # small forms stay open in the heavy weights
+def small(g, d, name, sc, dx, dy, swf=1.35, sw=None):
+    # small forms are drawn heavier, then scaled down (the figures pass their own stroke: see fig_sw)
+    d2 = D(sw if sw is not None else d.sw * swf * (1 - 0.18 * d.hv))
     sub = M.G(d2)
     (REG[name] if isinstance(name, str) else name)(sub, d2)
     st = len(g.items)
@@ -1793,28 +1795,36 @@ def small(g, d, name, sc, dx, dy, swf=1.35):
 SUPS, SUPY = 0.60, CAP * 0.40
 
 
+def fig_sw(d):
+    """Stroke the superior, inferior and fraction figures are drawn at before they are scaled down: 1.35 times
+    the text's up to about Regular, then rising a third as fast, so their counters stay open in the heavy
+    weights (drawn at 1.35 times all the way, the Bold superiors were already as heavy as Black)."""
+    x = d.sw * 1.35
+    return x if x <= 110 else 110 + (x - 110) * 0.35
+
+
 @glyph("onesuperior", 0xB9, sp="AA")
 def onesuperior(g, d):
-    small(g, d, "one", SUPS, 0, SUPY)
+    small(g, d, "one", SUPS, 0, SUPY, sw=fig_sw(d))
 
 
 @glyph("twosuperior", 0xB2, sp="AA")
 def twosuperior(g, d):
-    small(g, d, "two", SUPS, 0, SUPY)
+    small(g, d, "two", SUPS, 0, SUPY, sw=fig_sw(d))
 
 
 @glyph("threesuperior", 0xB3, sp="AA")
 def threesuperior(g, d):
-    small(g, d, "three", SUPS, 0, SUPY)
+    small(g, d, "three", SUPS, 0, SUPY, sw=fig_sw(d))
 
 
 def fraction(nu, de):
     def fn(g, d):
-        b1 = small(g, d, nu, SUPS, 0, SUPY)
+        b1 = small(g, d, nu, SUPS, 0, SUPY, sw=fig_sw(d))
         x0 = b1[1] + d.gw(20, 0.2)
         diag_in(g, x0, 0, x0 + d.gw(300, 0.3), CAP, d.td * 0.8, 1, -1)
         st = len(g.items)
-        small(g, d, de, SUPS, 0, 0)
+        small(g, d, de, SUPS, 0, 0, sw=fig_sw(d))
         b2 = ink(g.items[st:])
         sh = x0 + d.gw(300, 0.3) + d.gw(20, 0.2) - b2[0]
         xform(g, lambda x_, y_: (x_ + sh, y_), st)
@@ -2224,24 +2234,20 @@ def ae(g, d):
 
 @glyph("OE", 0x152, sp="OC")
 def OE(g, d):
-    W = d.gw(900, 1.8)
     s, t = d.s, d.t
-    R = d.gw(340, 0.6)
-    band(g, R, CAP / 2, R, CAP / 2 + OV, 1, 3, d.so, d.tc)
-    xs = R + d.gw(150, 0.3)
-    rect(g, R, CAP + OV - d.tc, xs + s / 2, CAP + OV)
-    rect(g, R, -OV, xs + s / 2, -OV + d.tc)
-    rect(g, xs, -OV, xs + s, CAP + OV)
-    # the counter keeps the O's roundness into the E: a quarter-squircle corner at the stem, top and base,
-    # spanning the whole way from the bowl's top (and bottom) point at R, instead of a square corner
-    rc = xs - R
-    yt, yb = CAP + OV - d.tc, -OV + d.tc
-    g.fpen().M(xs, yt).L(xs, yt - rc).arc(xs - rc, yt - rc, rc, rc, 0, 1, KO).Z()
-    g.fpen().M(xs, yb).L(xs - rc, yb).arc(xs - rc, yb + rc, rc, rc, 3, 4, KO).Z()
-    rect(g, xs, CAP - t, W - 8, CAP + OV)
+    # a whole O whose right side runs into the E's stem: its outer curve reaches the stem's right edge at
+    # mid-height and leaves it higher up, so it meets the stem with a notch at the top and base, as an O
+    # touching an E would. Its east side is thinner than the stem, so the counter's curve runs into the stem
+    # and the stem shows as a straight stretch inside it.
+    Wo = d.gw(620, 1.2)
+    xs = Wo - s
+    W = xs + d.gw(410, 0.9)
+    ring(g, Wo / 2, CAP / 2, Wo / 2, CAP / 2 + OV, s * 0.7, d.tc, d.so, d.tc)
+    rect(g, xs, 0, xs + s, CAP)
+    rect(g, xs, CAP - t, W - 8, CAP)
     ym = CAP * 0.505
     rect(g, xs, ym - t / 2, W - 34, ym + t / 2)
-    rect(g, xs, -OV, W, t)
+    rect(g, xs, 0, W, t)
     g.anchor = W / 2
 
 
@@ -2603,7 +2609,7 @@ def turn(g, f, cx, cy, a, start=0):
 # ------------------------------------------------------- Latin Plus: text --
 def sup_inf(base, dy):
     def fn(g, d):
-        small(g, d, base, SUPS, 0, dy)
+        small(g, d, base, SUPS, 0, dy, sw=fig_sw(d))
     return fn
 
 
@@ -3026,11 +3032,17 @@ def cut_poly(g, pts):
     p_.Z()
 
 
+def cdot(g, x, y, r):
+    """A true circle: the round end of a stroke at any angle, where the squarer dot would bulge off its sides."""
+    g.fpen().arc(x, y, r, r, 0, 4, M.KC).Z()
+
+
 def heart(g, d):
+    # two true circles and the lines tangent to them at 45 degrees: the squarer dots stuck out past the lines
     r, a = 180, 130
     c = math.sqrt(0.5)
     x, y = 310, MA + 102
-    dot(g, x - a, y, r); dot(g, x + a, y, r)
+    cdot(g, x - a, y, r); cdot(g, x + a, y, r)
     poly(g, [(x - a - r * c, y - r * c), (x - a, y + 4), (x + a, y + 4), (x + a + r * c, y - r * c),
              (x, y - r * c - (a + r * c))])
 
@@ -3186,14 +3198,18 @@ def arcband(g, cx, cy, r, t, a0, a1):
     p.Z()
     for a in (a0, a1):
         x_, y_ = M.pt(cx, cy, r, r, a % 4.0, M.KC)
-        dot(g, x_, y_, t / 2)
+        cdot(g, x_, y_, t / 2)
 
 
-def bar(g, p0, p1, t, round_end=True):
+def bar(g, p0, p1, t, round_end=True, round_start=None):
     u_ = unit((p1[0] - p0[0], p1[1] - p0[1])); nn = (-u_[1], u_[0])
     diag(g, p0, p1, t, nn, nn)
+    if round_start is None:
+        round_start = round_end
+    if round_start:
+        cdot(g, *p0, t / 2)
     if round_end:
-        dot(g, *p0, t / 2); dot(g, *p1, t / 2)
+        cdot(g, *p1, t / 2)
 
 
 def rrect_(g, x0, y0, x1, y1, r):
@@ -3281,9 +3297,10 @@ def magnifier(g, d):
     cx, cy, r = 250, MA + 70, 230
     ring_c(g, cx, cy, r, t)
     a = math.radians(-45)
+    # the handle starts square in the middle of the rim: a round start stuck out into the lens
     p0 = (cx + (r - t / 2) * math.cos(a), cy + (r - t / 2) * math.sin(a))
     p1 = (cx + 470 * math.cos(a), cy + 470 * math.sin(a))
-    bar(g, p0, p1, t * 1.15)
+    bar(g, p0, p1, t * 1.15, round_start=False)
 
 
 icon([0x1F50D], magnifier)
@@ -3375,12 +3392,15 @@ icon([0x1F514], bell)
 
 
 def eye(g, d):
+    # the eye opens a little taller as the rim thickens, and the pupil (a true circle) shrinks to keep white
+    # all round it: with a fixed eye and pupil the white shut to slivers from Medium up
     t = it_(d)
-    g.fpen().M(0, MA).C(170, MA + 250, 470, MA + 250, 640, MA).C(470, MA - 250, 170, MA - 250, 0, MA).Z()
-    hh = 250 - t * 1.25
-    a = t * 1.9
+    co = 250 + max(0.0, t - 60) * 1.1           # control height of the outline; the curve peaks at 3/4 of it
+    g.fpen().M(0, MA).C(170, MA + co, 470, MA + co, 640, MA).C(470, MA - co, 170, MA - co, 0, MA).Z()
+    hh = co - t * 1.33
+    a = t * 1.45
     g.cut().M(a, MA).C(170 + a * 0.3, MA + hh, 470 - a * 0.3, MA + hh, 640 - a, MA).C(470 - a * 0.3, MA - hh, 170 + a * 0.3, MA - hh, a, MA).Z()
-    dot(g, 320, MA, 118)
+    cdot(g, 320, MA, min(118, hh * 0.75 - t * 0.55))
 
 
 icon([0x1F441], eye)

@@ -1809,7 +1809,10 @@ def m_mag(g, d):
     cx, cy, r = 250, IC + 60, 175
     g.ell(cx, cy, r, r, w=w, k=KC)
     a = math.radians(-45)
-    g.line((cx + r * math.cos(a), cy + r * math.sin(a)), (cx + 370 * math.cos(a), cy + 370 * math.sin(a)), w=w * 1.15)
+    # the handle starts square in the middle of the rim: a round start stuck out into the lens
+    p1 = (cx + 370 * math.cos(a), cy + 370 * math.sin(a))
+    g.line((cx + r * math.cos(a), cy + r * math.sin(a)), p1, w=w * 1.15, cap="butt")
+    g.dot(*p1, w * 1.15 / 2)
 
 
 @glyph(iname(0x1F50D), 0x1F50D)
