@@ -1,6 +1,6 @@
 # Photo credits
 
-All photos are from Unsplash, under the Unsplash License (https://unsplash.com/license): free to use without credit; they may not be sold unaltered or used to build a competing photo service. Resized for the web from images.unsplash.com.
+Unless listed under Pexels below, photos are from Unsplash, under the Unsplash License (https://unsplash.com/license): free to use without credit; they may not be sold unaltered or used to build a competing photo service. Resized for the web from images.unsplash.com.
 
 - `el-hero.jpg` (Ο φάρος backdrop): https://unsplash.com/photos/a-lighthouse-on-a-rocky-cliff-v4hWAdkhf9k
 - `el-1.jpg` (Η άφιξη): https://unsplash.com/photos/mountain-view-from-ferry-deck-lpFTIeFT9yY
@@ -25,3 +25,10 @@ All photos are from Unsplash, under the Unsplash License (https://unsplash.com/l
 - `tr-5.jpg` (Yağmurdan Sonra): https://unsplash.com/photos/woman-in-black-long-sleeve-shirt-sitting-on-black-leather-couch-4XZVzSANrdM
 - `tr-6.jpg` (Dönüş): https://unsplash.com/photos/woman-in-white-dress-sitting-on-brown-wooden-chair-vnw9lmjGqfI
 - `tr-7.jpg` (Bozkır): https://unsplash.com/photos/woman-in-black-scarf-vLR0YP_otCo
+
+## Pexels
+
+Under the Pexels License (https://www.pexels.com/license/): free to use without credit; they may not be sold unaltered or used to build a competing photo service. Cropped to 2:3 and resized for the web from images.pexels.com.
+
+- `poster-el.jpg` (ΘΑΛΑΣΣΑ poster): https://www.pexels.com/photo/38441226/
+- `poster-vi.jpg` (Mùa mưa poster): https://www.pexels.com/photo/1824270/
