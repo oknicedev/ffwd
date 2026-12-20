@@ -115,6 +115,8 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .aur.b{animation-duration:15s;animation-delay:-4s}
 @keyframes aur{0%{transform:translateX(-4%) scaleY(.85)}100%{transform:translateX(5%) scaleY(1.12)}}
 .star{animation:tw 3.4s ease-in-out infinite alternate}
+/* nothing animates where nobody can see it: sections off screen, and the drawn night scene once the video covers it */
+.off *,.off *::before,.off *::after,.screen.vid svg *{animation-play-state:paused!important}
 @keyframes tw{to{opacity:.25}}
 .boat{animation:boat 70s linear infinite}
 @keyframes boat{from{transform:translateX(-160px)}to{transform:translateX(1760px)}}
@@ -1239,8 +1241,13 @@ RM.addEventListener?.('change', e => { reduce = e.matches; });
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = (n, l = 2) => String(Math.floor(n)).padStart(l, '0');
 const vis = new Set();
-const visIO = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id)), {rootMargin: '120px'});
+const visIO = new IntersectionObserver(es => {
+  es.forEach(e => e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id));
+  vidVis(vis.has('subtitles')); wake();
+}, {rootMargin: '120px'});
 ['top', 'weight', 'morph', 'subtitles', 'figures', 'glyphs', 'mono'].forEach(i => visIO.observe($(i)));
+const offIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), {rootMargin: '120px'});
+document.querySelectorAll('section').forEach(el => offIO.observe(el));
 const press = (group, btn) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
 
 
@@ -1357,21 +1364,21 @@ function field(t) {
     if (fp) k += 0.95 * Math.exp(-(((x - fp.x) ** 2 + (y - fp.y) ** 2) / 2.2));
     if (reduce) k = 0;
     k = Math.min(1, k);
-    const s = cells[i];
-    s.style.fontWeight = (base + room * k).toFixed(0);
-    s.style.setProperty('--k', k.toFixed(2));
+    const s = cells[i], fw = (base + room * k).toFixed(0), kk = k.toFixed(2);
+    if (s._fw !== fw) { s._fw = fw; s.style.fontWeight = fw; }   // only touch the letters that changed
+    if (s._k !== kk) { s._k = kk; s.style.setProperty('--k', kk); }
   }
 }
 
 /* ---------- subtitles ---------- */
-const stars = $('stars'); let sh = '';
-for (let i = 0, s = 7; i < 90; i++) {
+const stars = $('stars'); const sg = Array.from({length: 6}, () => '');
+for (let i = 0, s = 7; i < 90; i++) {   // the stars twinkle in six groups: one animation each, not ninety
   s = (s * 9301 + 49297) % 233280; const x = s / 233280 * 1600;
   s = (s * 9301 + 49297) % 233280; const y = (s / 233280) ** 1.6 * 420;
   s = (s * 9301 + 49297) % 233280; const r = 0.8 + s / 233280 * 1.8;
-  sh += `<circle class="star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" style="animation-delay:${(-i * 0.37).toFixed(2)}s"/>`;
+  sg[i % 6] += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff"/>`;
 }
-stars.innerHTML = sh;
+stars.innerHTML = sg.map((c, k) => `<g class="star" style="animation-delay:${(-k * 0.57).toFixed(2)}s">${c}</g>`).join('');
 const cues = [
   {l: ['The last ferry leaves at 22:40.']},
   {l: ['Then we still have time', 'to see them properly.']},
@@ -1670,14 +1677,18 @@ fetch('morph.json').then(r => r.json()).then(d => {
 }).catch(err => console.error('morph', err));
 
 /* ---------- loop ---------- */
-let last = performance.now();
+let last = performance.now(), lastRun = -1e9, looping = false;
+function wake() { if (!looping) { looping = true; requestAnimationFrame(frame); } }
 function frame(t) {
+  if (!vis.size) { looping = false; return; }   // nothing the loop drives is on screen: sleep until something is
+  requestAnimationFrame(frame);
+  if (t - lastRun < 15) return;                 // 60 steps a second is plenty, also on 120 Hz screens
+  lastRun = t;
   const dt = Math.min(0.1, (t - last) / 1000); last = t;
   const run = (name, fn) => { try { fn(); } catch (err) { console.error(name, err); } };
   if (vis.has('top') && !reduce) run('hero', () => hero(t, dt));
   if (vis.has('weight')) run('field', () => field(t));
   if (vis.has('morph')) run('morph', () => morph(dt));
-  vidVis(vis.has('subtitles'));
   if (vis.has('subtitles')) run('player', () => player(dt));
   if (vis.has('figures')) run('figs', () => figs(dt));
   if (vis.has('glyphs')) run('glyphs', () => glyphs(dt));
@@ -1685,7 +1696,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 if (reduce) { try { hero(0, 0); } catch (err) {} }
-requestAnimationFrame(frame);
+wake();
 }
 </script>
 </body>
