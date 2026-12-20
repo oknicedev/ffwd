@@ -39,6 +39,16 @@ h2{font-size:clamp(34px,4.6vw,56px);line-height:1.04;font-weight:600;letter-spac
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:end}
 .head p{margin:0;max-width:58ch;font-size:clamp(17px,1.35vw,19px)}
 .note{font-size:14px;opacity:.72;margin:14px 0 0}
+.steps{list-style:none;margin:clamp(36px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.5vw,48px) clamp(20px,3vw,40px)}
+.steps li{border-top:2px solid #ffffff59;padding-top:18px;min-width:0}
+.steps .n{font-size:14px;color:var(--ice)}
+.steps .s{font-size:clamp(30px,3vw,40px);line-height:1.1;margin:14px 0 16px;white-space:nowrap;overflow:hidden}
+.steps .s span+span{margin-left:.18em}
+.steps .s.mono{font-size:clamp(17px,1.6vw,21px);line-height:2.1}
+.steps h3{font-size:21px;font-weight:600;margin:0 0 8px}
+.steps p{margin:0;font-size:16px;opacity:.88;max-width:46ch}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.head{grid-template-columns:1fr}}
 a{color:inherit}
 button,select{font:inherit;color:inherit}
@@ -144,7 +154,6 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .st-chart .stb i{display:block;height:14px;border-radius:0 4px 4px 0;background:rgba(242,243,240,.34);width:var(--v)}
 .st-chart .stb b{font-weight:500;font-size:14px;font-variant-numeric:tabular-nums;opacity:.85}
 .st-chart tr.me th{font-weight:700}.st-chart tr.me .stb i{background:var(--cr)}.st-chart tr.me .stb b{font-weight:700;opacity:1}
-.st-chart tr.gap td,.st-chart tr.gap th{padding-top:18px}
 .st-stills{margin-top:clamp(40px,5vw,64px)}
 .st-stills h3{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);font-weight:700}
 .st-stills .note{margin:0 0 20px;max-width:62ch}
@@ -303,7 +312,7 @@ input[type=range]{accent-color:var(--cr);width:100%;height:44px;margin:0}
 .tthint{position:absolute;top:-15px;left:22px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border-radius:99px;background:var(--cr);color:var(--ink);font-size:14px;font-weight:600;line-height:1.1;pointer-events:none}
 .tthint svg{width:15px;height:15px}
 .ttbox:focus-within .tthint .a,.tthint .b{display:none}.ttbox:focus-within .tthint .b{display:inline}
-#tt{display:block;width:100%;min-height:260px;field-sizing:content;border:0;background:transparent;color:inherit;resize:vertical;padding:20px 0;outline:none;caret-color:var(--cr);font-family:"FFWD Sans",system-ui,sans-serif;font-size:96px;line-height:1.08;outline-offset:6px}
+#tt{display:block;width:100%;min-height:180px;field-sizing:content;border:0;background:transparent;color:inherit;resize:vertical;padding:20px 0;outline:none;caret-color:var(--cr);font-family:"FFWD Sans",system-ui,sans-serif;font-size:96px;line-height:1.08;outline-offset:6px}
 
 
 /* ───────────── oknice site frame: nav, kickers, install, FAQ, final, footer ───────────── */
@@ -568,7 +577,7 @@ footer .foot-text a{color:var(--fg)}
   <div class="wrap">
     <a class="brand" href="#top" aria-label="FFWD home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2233ff"/><rect x="1.5" y="1.5" width="97" height="97" rx="20.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M50 35.1L50 64.9Q50 72 55.73 67.8L76.04 52.9Q80 50 76.04 47.1L55.73 32.2Q50 28 50 35.1Z" fill="#fff"/><path d="M22.49 35.1L22.49 64.9Q22.49 72 28.22 67.8L48.53 52.9Q52.49 50 48.53 47.1L28.22 32.2Q22.49 28 22.49 35.1Z" fill="#ff5b3a"/></svg>FFWD</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#demo">Try it</a><a href="#weight">Weights</a><a href="#subtitles">Subtitles</a><a href="#world">Languages</a><a href="#stream">Stream test</a><a href="#italic">Italic</a><a href="#mono">Mono</a><a href="#faq">FAQ</a>
+      <a href="#demo">Try it</a><a href="#weight">Weights</a><a href="#subtitles">Subtitles</a><a href="#world">Languages</a><a href="#stream">Stream test</a><a href="#italic">Italic</a><a href="#mono">Mono</a><a href="#process">Process</a><a href="#faq">FAQ</a>
       <a href="https://github.com/oknicedev/ffwd">GitHub</a>
     </nav>
     <a class="btn btn-primary" href="#install"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Get it free</a>
@@ -595,7 +604,7 @@ footer .foot-text a{color:var(--fg)}
       <div id="tc" class="mono" aria-label="Timecode">00:42:17</div>
     </div>
     <div class="lede">
-      <div><p>FFWD is a type family for video streaming: FFWD Sans and its italic for titles, menus and subtitles, and FFWD Mono for timecodes and data. Each typeface is one variable font: FFWD Sans runs from <span class="w3">300</span> to <span class="w9">900</span>, FFWD Mono from <span class="w3">300</span> to <span class="w7">700</span>.</p></div>
+      <div><p>FFWD is a free type family drawn for video streaming. FFWD Sans and its italic do the titles, menus and subtitles; FFWD Mono does the timecodes and stats. Sans runs from <span class="w3">300</span> to <span class="w9">900</span> and Mono from <span class="w3">300</span> to <span class="w7">700</span>, each in a single variable font.</p></div>
       <div class="facts">
         <div><b>3</b><span>typefaces</span></div>
         <div><b><span class="w3">300</span>–<span class="w9">900</span></b><span>weight axis</span></div>
@@ -614,12 +623,12 @@ footer .foot-text a{color:var(--fg)}
   <div class="in">
     <div class="head">
       <div><div class="kicker">Try it right here</div><h2>Go on, <em>type something.</em></h2></div>
-      <p>Type anything. Every control below drives the fonts on this page directly: the weight axis, the italic and the OpenType features.</p>
+      <p>Click the sample and write your own. The controls change the fonts right here on the page: weight, italic and the OpenType features.</p>
     </div>
     <div class="tbar">
       <label for="tfam">Typeface <select id="tfam"><option value="sans">FFWD Sans</option><option value="mono">FFWD Mono</option></select></label>
       <label class="r" for="twt">Weight <input type="range" id="twt" min="300" max="900" value="400"><span class="read" id="twr">400</span></label>
-      <label class="r" for="tsz">Size <input type="range" id="tsz" min="24" max="180" value="96"><span class="read" id="tszr">96px</span></label>
+      <label class="r" for="tsz">Size <input type="range" id="tsz" min="24" max="180" value="48"><span class="read" id="tszr">48px</span></label>
       <label for="tit"><input type="checkbox" id="tit"> Italic</label>
       <label for="tpn"><input type="checkbox" id="tpn"> Proportional figures</label>
       <label for="tss"><input type="checkbox" id="tss"> Slashed zero</label>
@@ -632,8 +641,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band" id="weight">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Every weight from 300 to 900</div><h2><span class="w3">Quiet</span> in text. <span class="w9">Loud</span> when it counts.</h2></div>
-      <p>At reading sizes FFWD Sans stays calm and open: wide apertures, a single-storey g and a tailed l. Push it bolder and bigger and it doesn't just thicken. Above Bold the horizontals slim down, joins cut deeper and letters widen, so counters stay open at 900 and the forward-leaning cut on b, d, h, k, l and t becomes the family's mark.</p>
+      <div><div class="kicker">Every weight from 300 to 900</div><h2>Calm at <span class="w3">300</span>, still open at <span class="w9">900</span></h2></div>
+      <p>At reading sizes FFWD Sans keeps things open: wide apertures, a single-storey g, a tailed l. Making it heavy took more than thicker strokes. Above Bold the horizontals get thinner, the joins cut deeper and the letters widen, so the holes in a, e and o don't fill in at 900. Watch the tops of b, d, h, k, l and t: that forward-leaning cut comes from the ▶▶ in the logo.</p>
     </div>
     <div class="field" id="field" role="img" aria-label="A grid of letters whose weights ripple between 300 and 900"></div>
     <div class="fbar">
@@ -646,8 +655,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band blue" id="morph">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Shape-shifter</div><h2>One family. Every shape your story needs.</h2></div>
-      <p>Light to Black, upright to italic, Sans to Mono, Latin to Greek, Cyrillic and Vietnamese. However the scene changes, FFWD keeps one voice, so your titles, subtitles and stats always feel like the same show.</p>
+      <div><div class="kicker">Shape-shifter</div><h2>One family, from Light to Black</h2></div>
+      <p>The letter below runs through it all: Light to Black, upright to italic, Sans to Mono, Latin to Greek and Cyrillic. Sans and Mono share their cap height and the same squarish curves, so a title, a subtitle and a stats overlay look like they're from the same show.</p>
     </div>
     <div class="morph">
       <div class="mstage" role="img" aria-label="A large letter whose outline keeps flowing into another character, weight and style">
@@ -675,8 +684,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band night" id="subtitles">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Subtitles</div><h2>Subtitles that hold up across the room</h2></div>
-      <p>Open counters, a tall x-height and calm spacing keep FFWD Sans clear over moving pictures. By subtitle convention, voices from off screen are set in the italic.</p>
+      <div><div class="kicker">Subtitles</div><h2>Subtitles you can read from the sofa</h2></div>
+      <p>Subtitles are white text over whatever the picture happens to be, read from across the room. Open shapes, a tall x-height and roomy spacing keep FFWD Sans clear there. Voices from off screen are in italic, the way subtitlers do it.</p>
     </div>
     <figure class="player">
       <div class="screen">
@@ -746,7 +755,7 @@ footer .foot-text a{color:var(--fg)}
   </div>
 </section>
 
-<section class="band" id="figures">
+<section class="band" id="figures" hidden>
   <div class="in">
     <div class="head">
       <div><div class="kicker">Figures</div><h2>Figures that hold still</h2></div>
@@ -784,8 +793,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band blue" id="titles">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Title art</div><h2>Titles with a voice of their own</h2></div>
-      <p>One family covers the range a streaming service needs, from a hushed Light italic to a Black that holds its own on a poster, with Mono for the times and codes around them.</p>
+      <div><div class="kicker">Title art</div><h2>From a Light italic to a Black poster</h2></div>
+      <p>A few made-up shows, with their titles set in FFWD. Some want a quiet Light italic, some a Black that fills the poster, and Mono takes care of the dates and episode codes around them.</p>
     </div>
     <div class="railhead">
       <p class="note" style="margin:0">Sample titles, made up for this page.</p>
@@ -809,8 +818,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band" id="world">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Languages</div><h2>One voice in Greek, Vietnamese and Ukrainian</h2></div>
-      <p>The same strokes carry Greek and Cyrillic, and Vietnamese accents stack without crowding the line above. FFWD Mono has every one of these characters too, so the small print stays in Mono. Posters, billboards, episode rows and title cards keep one look across every catalogue a service runs.</p>
+      <div><div class="kicker">Languages</div><h2>Greek, Vietnamese and Ukrainian too</h2></div>
+      <p>Greek and Cyrillic are drawn with the same strokes as the Latin, and Vietnamese accents stack up without bumping into the line above. Mono has all these characters as well, so the small print can stay in Mono. Switch between the three below.</p>
     </div>
 
     <div class="wposters">
@@ -820,7 +829,6 @@ footer .foot-text a{color:var(--fg)}
     </div>
 
     <div class="lbar">
-      <p class="note" style="margin:0">A streaming home screen, in three languages. Sample titles, made up for this page.</p>
       <div class="ctl" style="gap:8px" role="group" aria-label="Language" id="wlang">
         <button class="pill" data-l="el" aria-pressed="true" style="--on:var(--bg)"><span>Ελληνικά</span></button>
         <button class="pill" data-l="vi" aria-pressed="false" style="--on:var(--bg)"><span>Tiếng Việt</span></button>
@@ -897,7 +905,7 @@ footer .foot-text a{color:var(--fg)}
   <div class="in">
     <div class="head">
       <div><div class="kicker">Mobile</div><h2>Türk dizileri, in your pocket</h2></div>
-      <p>A phone app for Turkish drama, set in FFWD Sans from status bar to episode list. Turkish puts the type to work: dotted İ and dotless ı are separate letters, so “yeni sezon” set in capitals must read YENİ SEZON, with ş, ğ, ç, ö and ü all through the titles.</p>
+      <p>A made-up phone app for Turkish drama, set in FFWD Sans from the status bar down. Turkish is a good test: dotted İ and dotless ı are different letters, so “yeni sezon” in capitals has to come out as YENİ SEZON, and ş, ğ, ç, ö and ü turn up in almost every title.</p>
     </div>
     <div class="phones" lang="tr">
       <figure>
@@ -979,8 +987,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band night" id="stream">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Stream test</div><h2>Tested through the encoder</h2></div>
-      <p>We set every letter and figure over moving, colourful footage, encoded it as a 480p, 1&nbsp;Mbit/s H.264 stream, the way a phone viewer on a busy network gets it, and read it back. At a 10&nbsp;px x-height, FFWD Sans Bold came through better than every other Bold we tested.</p>
+      <div><div class="kicker">Stream test</div><h2>Put through a bad connection</h2></div>
+      <p>Video compression is rough on small text. So every letter and figure was set over moving, colourful footage, squeezed into a 480p, 1&nbsp;Mbit/s H.264 stream (about what a phone gets on a busy network) and read back. At a 10&nbsp;px x-height, FFWD Sans Bold came through better than every other Bold in the test.</p>
     </div>
     <div class="st-grid">
       <ul class="st-facts">
@@ -998,8 +1006,6 @@ footer .foot-text a{color:var(--fg)}
 <tr title="Inter Bold: 87.4% of letters and figures read correctly"><th scope="row">Inter Bold</th><td><span class="stb"><i style="--v:71.7%"></i><b>87.4%</b></span></td></tr>
 <tr title="Poppins Bold: 83.9% of letters and figures read correctly"><th scope="row">Poppins Bold</th><td><span class="stb"><i style="--v:68.8%"></i><b>83.9%</b></span></td></tr>
 <tr title="Oswald Bold: 63.4% of letters and figures read correctly"><th scope="row">Oswald Bold</th><td><span class="stb"><i style="--v:52.0%"></i><b>63.4%</b></span></td></tr>
-<tr class="me gap" title="FFWD Mono Bold: 80.8% of letters and figures read correctly"><th scope="row">FFWD Mono Bold</th><td><span class="stb"><i style="--v:66.3%"></i><b>80.8%</b></span></td></tr>
-<tr title="JetBrains Mono Bold: 79.5% of letters and figures read correctly"><th scope="row">JetBrains Mono Bold</th><td><span class="stb"><i style="--v:65.2%"></i><b>79.5%</b></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -1014,8 +1020,6 @@ footer .foot-text a{color:var(--fg)}
 <figure><img src="img/stream/inter.png" width="127" height="21" alt="Inter Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Inter Bold</figcaption></figure>
 <figure><img src="img/stream/poppins.png" width="127" height="21" alt="Poppins Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Poppins Bold</figcaption></figure>
 <figure><img src="img/stream/oswald.png" width="127" height="21" alt="Oswald Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>Oswald Bold</figcaption></figure>
-<figure class="me"><img src="img/stream/ffwd-mono.png" width="127" height="21" alt="FFWD Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>FFWD Mono Bold</figcaption></figure>
-<figure><img src="img/stream/jetbrains-mono.png" width="127" height="21" alt="JetBrains Mono Bold: “Il1 O0 B8 5S 02:47:09” as decoded from the test stream" loading="lazy" decoding="async"><figcaption>JetBrains Mono Bold</figcaption></figure>
 </div>
 </div>
 <p class="note">Method: a–z, A–Z and 0–9, six times each over three runs of footage (1,116 characters per font), read back by a template-matching observer rather than by people. At 720p every font scored 98–100%; the gaps open at low bitrates.</p>
@@ -1025,8 +1029,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band coral" id="italic">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">Italic</div><h2>An italic of its own</h2></div>
-      <p>FFWD Sans Italic slants 9° and redraws the letters that matter most, in Latin and in Cyrillic, where и п т д ш take their written forms. Its spacing and kerning are measured again from the slanted shapes, and it ships as four static styles and a variable font of its own.</p>
+      <div><div class="kicker">Italic</div><h2>Slanted, then redrawn</h2></div>
+      <p>FFWD Sans Italic leans 9°. Slanting alone looks stiff, so the letters that give an italic its feel are redrawn: a, e, f and k, and in Cyrillic и п т д ш take their handwritten forms. Spacing and kerning are measured again from the slanted shapes. It comes as six static styles and its own variable font.</p>
     </div>
     <div id="it" data-s="up">
       <div class="swap" id="swap" aria-label="kaffe, in upright and italic"><span class="up" aria-hidden="true">kaffe</span><span class="it" aria-hidden="true">kaffe</span></div>
@@ -1092,7 +1096,7 @@ footer .foot-text a{color:var(--fg)}
   <div class="in">
     <div class="head">
       <div><div class="kicker">Character set</div><h2>814 characters across Latin, Greek and Cyrillic</h2></div>
-      <p>All of Latin Extended-A and Google Fonts’ Latin Core, Latin Plus and Vietnamese sets, from Danish, Polish and Welsh to Azerbaijani and Vietnamese, plus Greek Core and Cyrillic Core for Greek, Ukrainian, Russian, Serbian, Bulgarian and Kazakh, with currency, maths and shapes. Combining accents attach to any letter for the rest. Pick a character to see it on the lines FFWD is drawn to.</p>
+      <p>Enough Latin for Danish, Polish, Welsh, Azerbaijani and Vietnamese (all of Latin Extended-A, and Google Fonts’ Latin Core, Latin Plus and Vietnamese sets), plus Greek, and Cyrillic for Ukrainian, Russian, Serbian, Bulgarian and Kazakh. Currency, maths and shapes are in there too, and combining accents attach to any letter for the rest. Pick a character to see it on the lines it’s drawn to.</p>
     </div>
     <p class="run">ĉiuĵaŭde&nbsp;· Ħamrun&nbsp;· STRAẞE&nbsp;· ədəbiyyat&nbsp;· ŵy&nbsp;· coŀlecció&nbsp;· Avañeʼẽ&nbsp;· Hawaiʻi&nbsp;· Ţară&nbsp;· Łódź&nbsp;· Ærøskøbing&nbsp;· Tiếng&nbsp;Việt&nbsp;· Ψυχή&nbsp;· Съешь&nbsp;ещё</p>
     <div class="gwrap">
@@ -1116,8 +1120,8 @@ footer .foot-text a{color:var(--fg)}
 <section class="band night" id="mono">
   <div class="in">
     <div class="head">
-      <div><div class="kicker">FFWD Mono</div><h2>FFWD Mono, for the numbers that move</h2></div>
-      <p>Every character advances the same 600 units, so playback stats, timecodes and logs line up in columns. Three zeros let a product choose how strongly 0 parts from O.</p>
+      <div><div class="kicker">FFWD Mono</div><h2>FFWD Mono, for timecodes and stats</h2></div>
+      <p>Every character is the same 600 units wide, so playback stats, timecodes and logs line up in columns. There are three zeros to pick from, depending on how hard 0 needs to look different from O. Mono has 862 characters: everything in Sans, plus media controls, box drawing and blocks for progress bars.</p>
     </div>
     <div class="mgrid">
       <div>
@@ -1147,12 +1151,29 @@ footer .foot-text a{color:var(--fg)}
 </section>
 
 
+<section class="band blue" id="process">
+  <div class="in">
+    <div class="head">
+      <div><div class="kicker">How it was made</div><h2>Drawn in code, checked by eye</h2></div>
+      <p>FFWD is made for everything a streaming service puts on screen: titles, menus, subtitles, timecodes. Text that sits on moving pictures, gets squeezed by compression and has to be read on a phone or from across the room. This is how it came together.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="n mono">01</span><div class="s mono" aria-hidden="true">ring · band · bar · dot</div><h3>Drawn in code</h3><p>There's no font editor involved. Every glyph is a few lines of Python that put together a small kit of parts: squarish curves, stems, diagonals, arches and dots. Change a part and every letter built from it follows. All three typefaces come from just under 10,000 lines of Python.</p></li>
+      <li><span class="n mono">02</span><div class="s" aria-hidden="true"><span style="font-weight:300">a</span><span style="font-weight:500">a</span><span style="font-weight:700">a</span><span style="font-weight:900">a</span></div><h3>One drawing, every weight</h3><p>Each weight is the same drawing with a thicker or thinner stroke, which keeps 300 and 900 in step. The heavy end needed rules of its own, though: above Bold the horizontals thin out, joins notch deeper and letters widen, or the counters clog up.</p></li>
+      <li><span class="n mono">03</span><div class="s" aria-hidden="true" style="font-weight:800"><i class="sym">⏩</i> bdhklt</div><h3>One detail from the logo</h3><p>The slanted cut on the tops of b, d, h, k, l and t comes from the leading edge of the ▶▶ in the logo. It's the one flourish in the family. The rest is there to be read.</p></li>
+      <li><span class="n mono">04</span><div class="s" aria-hidden="true">AVATAR Ty</div><h3>Spaced by measuring</h3><p>The space around each letter comes from its measured shape. For kerning, a script compares the white between two letters with a plain pair like HH or nn and closes part of the gap, without letting accents bump into each other.</p></li>
+      <li><span class="n mono">05</span><div class="s" aria-hidden="true" style="font-weight:700">Il1 ij O0</div><h3>Tested on bad video</h3><p>Text was encoded at 480p and 1&nbsp;Mbit/s and read back. That's why the dots on i and j keep plenty of room above the stem, and why the l has a long tail: smeared by compression, they'd pass for an l and an I.</p></li>
+      <li><span class="n mono">06</span><div class="s" aria-hidden="true" style="font-weight:900">Œ 2 ½ ♥</div><h3>Proofed, fixed, proofed again</h3><p>Then a lot of looking. Every weight gets checked and whatever looks off gets fixed, like a lumpy join, a 2 that clogs up at Black, an Œ whose O ran straight into the E.</p></li>
+    </ol>
+  </div>
+</section>
+
 <section class="band" id="install">
   <div class="in">
     <div class="center">
       <div class="kicker">Get FFWD</div>
-      <h2>Free. <em>Yours to ship.</em></h2>
-      <p class="intro">One download holds all three typefaces, variable and static. Use them in apps, on TV, on the web and in print.</p>
+      <h2>Free to download and use</h2>
+      <p class="intro">One zip with all three typefaces, variable and static. Use them in apps, on TV, on the web and in print. No sign-up.</p>
     </div>
     <div class="install">
       <div class="way best">
@@ -1188,12 +1209,12 @@ footer .foot-text a{color:var(--fg)}
 
 <section class="band" id="faq">
   <div class="in">
-    <div class="kicker">Questions</div><h2>Good questions, <em>fast answers.</em></h2>
+    <div class="kicker">FAQ</div><h2>Questions you might have</h2>
     <div class="faq">
-      <details><summary>Is it really free?</summary><p>Yes. FFWD is released under the SIL Open Font License 1.1: use it in apps, channels, broadcasts, logos and print, commercial or not, and ship it inside your product. You just can't sell the fonts on their own.</p></details>
-      <details><summary>Which languages does it cover?</summary><p>FFWD Sans covers the Google Fonts Latin Core, Latin Plus and Vietnamese sets, plus Greek Core and Cyrillic Core and the marks streams use (✓ ✗ ♥ ★ ⏱): 789 characters in all, with every accent drawn to sit right on capitals and lowercase.</p></details>
+      <details><summary>Is it really free?</summary><p>Yes. It's under the SIL Open Font License 1.1, so you can use it in apps, channels, broadcasts, logos and print, commercial or not, and ship it inside your product. The one thing you can't do is sell the fonts on their own.</p></details>
+      <details><summary>Which languages does it cover?</summary><p>FFWD Sans and its italic have 814 characters: Google Fonts’ Latin Core, Latin Plus and Vietnamese sets, Greek Core and Cyrillic Core, and the marks streams use (✓ ✗ ♥ ★ ⏱). FFWD Mono has 862: all of those, plus media controls, box drawing and blocks for progress bars.</p></details>
       <details><summary>Variable or static: which should I use?</summary><p>Use the variable fonts wherever you can: one file per typeface, every weight from 300 to 900 (700 for Mono). Use the static TTFs for platforms without variable-font support, such as some TV and set-top-box players.</p></details>
-      <details><summary>Why a separate Mono?</summary><p>Timecodes, stats overlays and episode codes need every character the same width, so numbers that change don't jiggle. FFWD Mono shares the Sans cap height and weight axis, so the two sit together on one line.</p></details>
+      <details><summary>Why a separate Mono?</summary><p>Timecodes, stats overlays and episode codes need every character the same width, or the numbers jiggle as they change. FFWD Mono shares the cap height and weight axis of Sans, so the two sit happily on one line.</p></details>
       <details><summary>Are the figures tabular?</summary><p>Yes. Sans figures are tabular by default, so counters, timers and scores hold still even where OpenType features can't be turned on. Proportional figures are one feature away (pnum) for years and numbers in running text. Mono figures are always fixed width.</p></details>
       <details><summary>Where do the player symbols come from?</summary><p>They're in the fonts: ⏵ ⏸ ⏹ ⏺ ⏪ ⏩ ⏮ ⏭ ⏏ are drawn in every weight of Sans, Italic and Mono, so play buttons and speed controls match the text beside them. So are the app icons: ☆ 🔈 🔉 🔊 🔇 👍 👎 ⚙ 🔍 🔎 ☰ ⋮ ⋯ ⌂ ⓘ ⛶ ⧉ 📺 🔔 👁 ⏻ ↺ ↻ 💬 ⤓, and ★ ♥ ✓ ✕ ⏱.</p></details>
     </div>
@@ -1203,10 +1224,10 @@ footer .foot-text a{color:var(--fg)}
 <section class="band blue final">
   <div class="in">
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#2233ff"/><path d="M50 35.1L50 64.9Q50 72 55.73 67.8L76.04 52.9Q80 50 76.04 47.1L55.73 32.2Q50 28 50 35.1Z" fill="#fff"/><path d="M22.49 35.1L22.49 64.9Q22.49 72 28.22 67.8L48.53 52.9Q52.49 50 48.53 47.1L28.22 32.2Q22.49 28 22.49 35.1Z" fill="#ff5b3a"/></svg>
-    <h2>Press play on <em>FFWD.</em></h2>
+    <h2>Go make something <em>with it.</em></h2>
     <div class="cta">
       <a class="btn btn-primary" href="FFWD.zip" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the fonts</a>
-      <a class="btn btn-ghost" href="https://github.com/oknicedev/ffwd">Star on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/oknicedev/ffwd">Source on GitHub</a>
     </div>
   </div>
 </section>
@@ -1511,7 +1532,7 @@ function tester() {
   tt.style.fontFeatureSettings = f.join(',') || 'normal';
 }
 ['tfam', 'twt', 'tsz', 'tit', 'tpn', 'tss', 'tca'].forEach(id => { $(id).addEventListener('input', tester); $(id).addEventListener('change', tester); });
-if (matchMedia('(max-width: 640px)').matches) $('tsz').value = 36;   // 96px is a wall of three letters on a phone
+if (matchMedia('(max-width: 640px)').matches) $('tsz').value = 36;   // 48px on desktop, smaller still on a phone
 tester();
 
 /* ---------- morph ---------- */
