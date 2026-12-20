@@ -1703,7 +1703,6 @@ function frame(t) {
   if (vis.has('figures')) run('figs', () => figs(dt));
   if (vis.has('glyphs')) run('glyphs', () => glyphs(dt));
   if (vis.has('mono')) run('mono', () => mono(dt));
-  requestAnimationFrame(frame);
 }
 if (reduce) { try { hero(0, 0); } catch (err) {} }
 wake();

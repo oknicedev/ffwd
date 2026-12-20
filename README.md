@@ -189,18 +189,6 @@ CSS for the variable fonts:
 }
 ```
 
-## Not done yet
-
-- Not tested on TV / set-top platforms (Tizen, webOS, Roku, tvOS) or with burned-in
-  subtitle pipelines.
-- The variable fonts are unhinted (ttfautohint doesn't support variable fonts); the
-  static fonts are autohinted.
-- No italic for FFWD Mono, and Mono stops at 700: with a round pen in a 600-unit
-  cell, heavier strokes close the counters of e, a and the Cyrillic and Greek
-  letters.
-- Licence: none set, and the fonts carry no copyright notice. Decide before
-  distributing.
-
 ## License
 
 Copyright 2026 OK, Nice! The fonts are licensed under the SIL Open Font License,
