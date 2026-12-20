@@ -894,12 +894,16 @@ footer .foot-text a{color:var(--fg)}
   show('el');
   addEventListener('resize', () => bb.style.setProperty('--eph', $('bbeps').offsetHeight + 'px'));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let n = 5;
-    setInterval(() => {
+    // the ring's 1 s transition restarts every second, so it never rests: count only while it's on screen
+    let n = 5, timer = 0;
+    const tick = () => {
       n = n <= 1 ? 5 : n - 1;
       $('bbcount').textContent = n;
       $('bbring').style.strokeDashoffset = (106.8 * (5 - n) / 5).toFixed(1);
-    }, 1000);
+    };
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer); timer = e.isIntersecting ? setInterval(tick, 1000) : 0;
+    }).observe($('bbring').closest('section'));
   }
 })();
 </script>
@@ -1071,7 +1075,7 @@ footer .foot-text a{color:var(--fg)}
   const box = document.getElementById('it'), sw = document.getElementById('swap'), up = sw.querySelector('.up'), it = sw.querySelector('.it'),
     tlu = document.getElementById('tlu'), tli = document.getElementById('tli'), list = document.getElementById('words');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i = 0, timer;
+  let i = 0, timer, seen = false;
   list.innerHTML = W.map(([w, l, c], k) => `<li><button type="button" lang="${c}" data-k="${k}" aria-pressed="${k === 0}" title="${l}">${w}</button></li>`).join('');
   function set(k) {
     i = k; const [w, l, c] = W[k];
@@ -1089,12 +1093,13 @@ footer .foot-text a{color:var(--fg)}
       setTimeout(() => set(n), 650);   // italic catches up once it has faded out
     }
   }
-  function play() { clearInterval(timer); if (!still) timer = setInterval(tick, 3000); }
+  function play() { clearInterval(timer); timer = 0; if (!still && seen) timer = setInterval(tick, 3000); }   // only while on screen
   list.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     set(+b.dataset.k); box.dataset.s = 'up'; play();
   });
-  set(0); play();
+  set(0);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); }).observe(box.closest('section'));
 })();
 </script>
 
