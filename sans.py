@@ -870,7 +870,9 @@ def G(g, d):
     W = d.gw(646, 1.2)
     cy = CAP / 2
     band(g, W / 2, cy, W / 2, CAP / 2 + OV, 0.34, 4, d.so, d.tc)
-    rect(g, W * 0.53, cy - d.t, W, cy)
+    # the bar ends inside the bowl's stroke, not at its outer edge: below cy the bowl curves in,
+    # so a bar running out to W would poke past it, more and more as the weight (and the bar) grows
+    rect(g, W * 0.53, cy - d.t, W - d.so / 2, cy)
     g.anchor = W / 2
 
 
