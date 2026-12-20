@@ -2232,6 +2232,12 @@ def OE(g, d):
     rect(g, R, CAP + OV - d.tc, xs + s / 2, CAP + OV)
     rect(g, R, -OV, xs + s / 2, -OV + d.tc)
     rect(g, xs, -OV, xs + s, CAP + OV)
+    # the counter keeps the O's roundness into the E: a quarter-squircle corner at the stem, top and base,
+    # spanning the whole way from the bowl's top (and bottom) point at R, instead of a square corner
+    rc = xs - R
+    yt, yb = CAP + OV - d.tc, -OV + d.tc
+    g.fpen().M(xs, yt).L(xs, yt - rc).arc(xs - rc, yt - rc, rc, rc, 0, 1, KO).Z()
+    g.fpen().M(xs, yb).L(xs - rc, yb).arc(xs - rc, yb + rc, rc, rc, 3, 4, KO).Z()
     rect(g, xs, CAP - t, W - 8, CAP + OV)
     ym = CAP * 0.505
     rect(g, xs, ym - t / 2, W - 34, ym + t / 2)
@@ -2245,7 +2251,9 @@ def oe(g, d):
     Wo = d.gw(464, 1.2)
     st = len(g.items)
     e(g, d)
-    sh = Wo - d.so * 1.05
+    # the e's left stroke lies exactly on the o's right one (both d.so thick): shifted any further left,
+    # the e's outer curve bulges into the o's counter at mid-height
+    sh = Wo - d.so
     xform(g, lambda x_, y_: (x_ + sh, y_), st)
 
 
@@ -3211,8 +3219,13 @@ def speaker(g, d):
 
 def waves(g, d, n):
     t = it_(d) * 0.9
-    for r in (190, 330)[:n]:
-        arcband(g, 210, MA, r, t, -0.52, 0.52)
+    r1, r2, a = 190, 330, 0.52
+    # the first wave's round ends come closest to the cone (its straight right edge is x = 320): centre the
+    # waves so those ends stand as far clear of it as the white between the two waves, at every weight
+    gap = r2 - r1 - t
+    cx = 320 + gap + t / 2 - M.pt(0, 0, r1, r1, a, M.KC)[0]
+    for r in (r1, r2)[:n]:
+        arcband(g, cx, MA, r, t, -a, a)
 
 
 icon([0x1F508], lambda g, d: speaker(g, d))
@@ -4290,8 +4303,10 @@ def omega(g, d):
     ry = XH * 0.46
     cy = ry - OV
     rx = (xm + s / 2) / 2
-    band(g, rx, cy, rx, ry, 2, 4, d.so, d.tc, s, d.tc)
-    band(g, W - rx, cy, rx, ry, 2, 4, s, d.tc, d.so, d.tc)
+    # each bowl's sides are as thick as the stems they run into: d.so at the outer stems, s at the middle one,
+    # so the stems' edges land exactly on the bowls' inner and outer curves (no step at the joins)
+    band(g, rx, cy, rx, ry, 2, 4, s, d.tc, d.so, d.tc)
+    band(g, W - rx, cy, rx, ry, 2, 4, d.so, d.tc, s, d.tc)
     rect(g, 0, cy, d.so, XH); rect(g, W - d.so, cy, W, XH)
     rect(g, xm - s / 2, cy, xm + s / 2, XH * 0.64)
     g.anchor = W / 2
